@@ -54,6 +54,9 @@ AI and weather integrations may need a paid plan or may be unavailable.
    python manage.py collectstatic --no-input
    ```
 
+   If PythonAnywhere does not provide Python 3.13 for your account, select the
+   newest available Python version and use that same version in both commands.
+
 3. In the **Web** tab, create a **Manual configuration** web app using Python
    3.13. Set both the source code and working directory to
    `/home/<username>/outfit-manager`, and set the virtualenv to
