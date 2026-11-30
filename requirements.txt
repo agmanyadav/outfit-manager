@@ -1,6 +1,10 @@
-Django
+Django>=5.2,<7
+dj-database-url>=2.2
 django-widget-tweaks
+gunicorn>=23
 openai
 Pillow
+psycopg[binary]>=3.2
 python-decouple
 requests
+whitenoise>=6.8

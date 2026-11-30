@@ -33,6 +33,18 @@ py manage.py runserver
 Open <http://127.0.0.1:8000/> in your browser. To add the initial wardrobe
 categories, run `py manage.py seed_data`.
 
+## Deploy to Render
+
+The included `render.yaml` configures a Django web service, a managed
+PostgreSQL database, and a persistent disk for uploaded wardrobe images. In
+Render, create a Blueprint from this repository and apply the configuration.
+Render generates the production secret key; optional AI and weather API keys
+can be added to the service environment later.
+
+The database, web service, and persistent disk use paid Render resources.
+Review the current plan and storage charges in Render before applying the
+Blueprint. Uploaded images and the database are not included in this repository.
+
 ## Local data
 
 The SQLite database, uploaded clothing images, and `.env` file are intentionally
