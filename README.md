@@ -33,17 +33,58 @@ py manage.py runserver
 Open <http://127.0.0.1:8000/> in your browser. To add the initial wardrobe
 categories, run `py manage.py seed_data`.
 
-## Deploy to Render
+## Deploy to PythonAnywhere
 
-The included `render.yaml` configures a Django web service, a managed
-PostgreSQL database, and a persistent disk for uploaded wardrobe images. In
-Render, create a Blueprint from this repository and apply the configuration.
-Render generates the production secret key; optional AI and weather API keys
-can be added to the service environment later.
+PythonAnywhere's free Beginner account supports one web app and keeps its
+filesystem between restarts, so the SQLite database and uploaded images persist
+on the account. Its free plan restricts outbound internet access, so optional
+AI and weather integrations may need a paid plan or may be unavailable.
 
-The database, web service, and persistent disk use paid Render resources.
-Review the current plan and storage charges in Render before applying the
-Blueprint. Uploaded images and the database are not included in this repository.
+1. Create a Beginner account at <https://www.pythonanywhere.com/> and open a
+   Bash console.
+2. Clone the public repository and install its dependencies:
+
+   ```bash
+   git clone https://github.com/agmanyadav/outfit-manager.git
+   cd ~/outfit-manager
+   mkvirtualenv --python=/usr/bin/python3.13 outfit-manager
+   pip install -r requirements.txt
+   python manage.py migrate
+   python manage.py seed_data
+   python manage.py collectstatic --no-input
+   ```
+
+3. In the **Web** tab, create a **Manual configuration** web app using Python
+   3.13. Set both the source code and working directory to
+   `/home/<username>/outfit-manager`, and set the virtualenv to
+   `/home/<username>/.virtualenvs/outfit-manager`.
+4. In the web app's WSGI configuration file, replace its contents with the
+   following, substituting your PythonAnywhere username and a newly generated
+   secret key. Generate a key with
+   `python -c "import secrets; print(secrets.token_urlsafe(64))"` in the Bash
+   console. Keep the real secret key out of GitHub.
+
+   ```python
+   import os
+   import sys
+
+   path = '/home/<username>/outfit-manager'
+   if path not in sys.path:
+       sys.path.insert(0, path)
+
+   os.environ['DJANGO_SETTINGS_MODULE'] = 'outfit.settings'
+   os.environ['SECRET_KEY'] = '<generate-a-unique-secret-key>'
+   os.environ['DEBUG'] = 'False'
+   os.environ['ALLOWED_HOSTS'] = '<username>.pythonanywhere.com'
+
+   from django.core.wsgi import get_wsgi_application
+   application = get_wsgi_application()
+   ```
+
+5. Add static file mappings in the Web tab:
+   - URL `/static/` to `/home/<username>/outfit-manager/staticfiles`
+   - URL `/media/` to `/home/<username>/outfit-manager/media`
+6. Save the WSGI file and click **Reload** in the Web tab.
 
 ## Local data
 
