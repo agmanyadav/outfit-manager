@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}My Outfits – OUTFIT{% endblock %}
+{% block breadcrumb_active %}My Outfits{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">My Outfits</h1>
+    <p class="page-subtitle">Browse, organize, and wear your saved outfit combinations.</p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{% url 'recommendations' %}" class="btn btn-secondary btn-sm"><i class="bi bi-lightbulb-fill"></i> Smart Picks</a>
+    <a href="{% url 'create_outfit' %}" class="btn btn-primary btn-sm"><i class="bi bi-magic"></i> Create Outfit</a>
+  </div>
+</div>
+
+<form method="get" class="filter-bar">
+  <div style="min-width:150px;">
+    <select name="occasion" class="form-select">
+      <option value="">All Occasions</option>
+      {% for val, label in occasions %}
+      <option value="{{ val }}" {% if occasion_filter == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div style="min-width:140px;">
+    <select name="season" class="form-select">
+      <option value="">All Seasons</option>
+      {% for val, label in seasons %}
+      <option value="{{ val }}" {% if season_filter == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="form-check ms-1">
+    <input class="form-check-input" type="checkbox" name="favorites" value="1" id="favOnly" {% if fav_filter %}checked{% endif %}>
+    <label class="form-check-label small fw-semibold" for="favOnly">Favorites Only</label>
+  </div>
+  <div style="min-width:145px;">
+    <select name="sort" class="form-select">
+      <option value="-created_at" {% if sort_by == '-created_at' %}selected{% endif %}>Newest First</option>
+      <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Name (A-Z)</option>
+      <option value="-rating" {% if sort_by == '-rating' %}selected{% endif %}>Highest Rated</option>
+      <option value="-times_worn" {% if sort_by == '-times_worn' %}selected{% endif %}>Most Worn</option>
+    </select>
+  </div>
+  <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+  {% if occasion_filter or season_filter or fav_filter %}
+  <a href="{% url 'my_outfits' %}" class="btn btn-secondary btn-sm">Reset</a>
+  {% endif %}
+</form>
+
+{% if page_obj.object_list %}
+<div class="row g-4">
+  {% for outfit in page_obj %}
+  <div class="col-md-6 col-lg-4">
+    <div class="outfit-card h-100 d-flex flex-column">
+      <a href="{% url 'outfit_detail' outfit.pk %}" class="text-decoration-none">
+        {% if outfit.cover_image %}
+        <img src="{{ outfit.cover_image.url }}" alt="{{ outfit.name }}" style="width:100%; height:180px; object-fit:cover;">
+        {% else %}
+        <div class="outfit-collage">
+          {% for oi in outfit.outfititem_set.all|slice:":4" %}
+          <div class="outfit-collage-item">
+            <img src="{{ oi.clothing_item.get_image_url }}" alt="{{ oi.clothing_item.name }}" onerror="this.src='/static/images/no_image.png'">
+          </div>
+          {% empty %}
+          <div class="outfit-collage-item placeholder" style="grid-column: span 2;">👗</div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </a>
+      <div class="p-3 d-flex flex-column flex-fill">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <a href="{% url 'outfit_detail' outfit.pk %}" class="text-decoration-none">
+            <h5 class="font-display fw-bold mb-1" style="color:var(--color-text);">{{ outfit.name }}</h5>
+          </a>
+          <button type="button" class="btn btn-sm p-1 border-0 bg-transparent"
+                  onclick="toggleFavorite('{% url 'toggle_favorite_outfit' outfit.pk %}', this)"
+                  style="{% if outfit.is_favorite %}color:var(--color-danger);{% endif %}">
+            <i class="bi {% if outfit.is_favorite %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+          </button>
+        </div>
+        <div class="text-muted small mb-2">
+          {{ outfit.get_occasion_display }} • {{ outfit.get_season_display }} • {{ outfit.items.count }} pieces
+        </div>
+        {% if outfit.description %}
+        <p class="small text-muted mb-3">{{ outfit.description|truncatewords:14 }}</p>
+        {% endif %}
+        <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+          <span class="badge rounded-pill" style="background:var(--color-primary-pale); color:var(--color-primary-dark);">
+            {{ outfit.compatibility_score }}% Match
+          </span>
+          <div class="d-flex gap-1">
+            <a href="{% url 'outfit_detail' outfit.pk %}" class="btn btn-outline-primary btn-sm">View</a>
+            <a href="{% url 'edit_outfit' outfit.pk %}" class="btn btn-secondary btn-sm"><i class="bi bi-pencil"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav class="mt-4 d-flex justify-content-center">
+  <ul class="pagination">
+    {% if page_obj.has_previous %}
+    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&occasion={{ occasion_filter|urlencode }}&season={{ season_filter|urlencode }}&favorites={{ fav_filter|urlencode }}&sort={{ sort_by|urlencode }}">Previous</a></li>
+    {% endif %}
+    <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+    {% if page_obj.has_next %}
+    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&occasion={{ occasion_filter|urlencode }}&season={{ season_filter|urlencode }}&favorites={{ fav_filter|urlencode }}&sort={{ sort_by|urlencode }}">Next</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="card">
+  <div class="empty-state">
+    <div class="empty-state-icon">✨</div>
+    <div class="empty-state-title">No Outfits Created Yet</div>
+    <p class="empty-state-desc">Combine tops, bottoms, shoes, and accessories from your wardrobe into saved looks.</p>
+    <a href="{% url 'create_outfit' %}" class="btn btn-primary"><i class="bi bi-magic"></i> Create First Outfit</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

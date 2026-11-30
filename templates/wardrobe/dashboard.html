@@ -1,0 +1,390 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard – OUTFIT{% endblock %}
+{% block breadcrumb_active %}Dashboard{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Welcome back, {{ user.first_name|default:user.username }}</h1>
+    <p class="page-subtitle">{{ today|date:"l, F j, Y" }} • Curate your wardrobe, track wears, and plan effortless outfits.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'add_clothing' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Add Clothing</a>
+    <a href="{% url 'create_outfit' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-magic"></i> Outfit Studio</a>
+    <a href="{% url 'ai_assistant' %}" class="btn btn-secondary btn-sm"><i class="bi bi-robot"></i> AI Stylist</a>
+    <a href="{% url 'schedule_outfit' %}" class="btn btn-secondary btn-sm"><i class="bi bi-calendar-plus"></i> Plan Day</a>
+  </div>
+</div>
+
+{% if show_onboarding %}
+<!-- First-time Onboarding Checklist -->
+<div class="card glass-card mb-4" style="border-left:4px solid var(--color-primary);">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+      <div>
+        <div class="small text-primary fw-bold text-uppercase">Getting Started Guide</div>
+        <h5 class="font-display fw-bold mb-0">Build Your Digital Closet in 3 Simple Steps</h5>
+      </div>
+      <span class="badge rounded-pill" style="background:var(--color-primary-pale); color:var(--color-primary-dark);">Quick Onboarding</span>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <a href="{% url 'add_clothing' %}" class="text-decoration-none d-block p-3 rounded h-100" style="background:var(--color-surface); border:1px solid var(--color-border-light);">
+          <div class="fw-bold mb-1" style="color:var(--color-text);">
+            <i class="bi {% if total_items > 0 %}bi-check-circle-fill text-success{% else %}bi-1-circle-fill text-primary{% endif %} me-1"></i>
+            Add Your First Clothing Item
+          </div>
+          <div class="small text-muted">Upload a shirt, trousers, dress, or shoes with automatic color tagging.</div>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="{% url 'create_outfit' %}" class="text-decoration-none d-block p-3 rounded h-100" style="background:var(--color-surface); border:1px solid var(--color-border-light);">
+          <div class="fw-bold mb-1" style="color:var(--color-text);">
+            <i class="bi {% if total_outfits > 0 %}bi-check-circle-fill text-success{% else %}bi-2-circle-fill text-primary{% endif %} me-1"></i>
+            Create Your First Outfit
+          </div>
+          <div class="small text-muted">Use the Mix &amp; Match Studio to preview and save coordinated looks.</div>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="{% url 'schedule_outfit' %}" class="text-decoration-none d-block p-3 rounded h-100" style="background:var(--color-surface); border:1px solid var(--color-border-light);">
+          <div class="fw-bold mb-1" style="color:var(--color-text);">
+            <i class="bi bi-3-circle-fill text-primary me-1"></i>
+            Schedule &amp; Explore Smart Picks
+          </div>
+          <div class="small text-muted">Plan your calendar and get AI-assisted seasonal recommendations.</div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Statistics Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <a href="{% url 'wardrobe' %}" class="text-decoration-none">
+      <div class="stat-card">
+        <div class="stat-icon primary"><i class="bi bi-grid-3x3-gap-fill"></i></div>
+        <div>
+          <div class="stat-value" data-count="{{ total_items }}">{{ total_items }}</div>
+          <div class="stat-label">Wardrobe Items</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6 col-lg-3">
+    <a href="{% url 'my_outfits' %}" class="text-decoration-none">
+      <div class="stat-card">
+        <div class="stat-icon secondary"><i class="bi bi-stars"></i></div>
+        <div>
+          <div class="stat-value" data-count="{{ total_outfits }}">{{ total_outfits }}</div>
+          <div class="stat-label">Outfits Created</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6 col-lg-3">
+    <a href="{% url 'favorites' %}" class="text-decoration-none">
+      <div class="stat-card">
+        <div class="stat-icon danger"><i class="bi bi-heart-fill"></i></div>
+        <div>
+          <div class="stat-value" data-count="{{ favorite_outfits }}">{{ favorite_outfits }}</div>
+          <div class="stat-label">Favorite Outfits ({{ favorite_items_count }} items)</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6 col-lg-3">
+    <a href="{% url 'laundry_manager' %}" class="text-decoration-none">
+      <div class="stat-card">
+        <div class="stat-icon warning"><i class="bi bi-droplet-fill"></i></div>
+        <div>
+          <div class="stat-value" data-count="{{ dirty_items }}">{{ dirty_items }}</div>
+          <div class="stat-label">In Laundry / Care</div>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<!-- Interactive Charts Row (Weekly Activity, Category Distribution, Seasonal Stats) -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-header">
+        <h5 class="card-title mb-0">Weekly Outfit Activity</h5>
+        <a href="{% url 'analytics' %}" class="small fw-semibold">Insights →</a>
+      </div>
+      <div class="card-body chart-container" style="height:240px;">
+        <canvas id="dashWeeklyChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header">
+        <h5 class="card-title mb-0">Category Distribution</h5>
+      </div>
+      <div class="card-body chart-container" style="height:240px;">
+        <canvas id="dashCategoryChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-3">
+    <div class="card h-100">
+      <div class="card-header">
+        <h5 class="card-title mb-0">Seasonal Mix</h5>
+      </div>
+      <div class="card-body chart-container" style="height:240px;">
+        <canvas id="dashSeasonChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Today, Snapshot & Most-Used Clothing -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-header">
+        <h5 class="card-title mb-0">Today's Planned Outfit</h5>
+        <a href="{% url 'outfit_calendar' %}" class="small fw-semibold">Calendar →</a>
+      </div>
+      <div class="card-body">
+        {% if todays_outfit and todays_outfit.outfit %}
+        <div class="d-flex align-items-center gap-3">
+          <img src="{{ todays_outfit.outfit.get_cover_image_url }}" alt="{{ todays_outfit.outfit.name }}"
+               style="width:72px; height:72px; object-fit:cover; border-radius:12px;"
+               onerror="this.src='/static/images/no_outfit.png'">
+          <div>
+            <div class="fw-bold">{{ todays_outfit.outfit.name }}</div>
+            <div class="text-muted small">{{ todays_outfit.occasion|default:todays_outfit.outfit.get_occasion_display }}</div>
+            <a href="{% url 'outfit_detail' todays_outfit.outfit.pk %}" class="btn btn-outline-primary btn-sm mt-2">View Outfit</a>
+          </div>
+        </div>
+        {% else %}
+        <p class="text-muted small mb-3">No outfit scheduled for today yet.</p>
+        <a href="{% url 'schedule_outfit' %}?date={{ today|date:'Y-m-d' }}" class="btn btn-primary btn-sm">
+          <i class="bi bi-calendar-plus"></i> Schedule Today's Look
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-header">
+        <h5 class="card-title mb-0">Most-Used Clothing</h5>
+        <a href="{% url 'analytics' %}" class="small fw-semibold">Details →</a>
+      </div>
+      <div class="card-body">
+        {% if most_worn %}
+        <div class="d-flex flex-column gap-2">
+          {% for item in most_worn|slice:":3" %}
+          <a href="{% url 'clothing_detail' item.pk %}" class="d-flex align-items-center justify-content-between text-decoration-none p-2 rounded" style="background:var(--color-bg);">
+            <div class="d-flex align-items-center gap-2" style="min-width:0;">
+              <img src="{{ item.get_image_url }}" alt="{{ item.name }}" style="width:36px; height:36px; object-fit:cover; border-radius:8px;" onerror="this.src='/static/images/no_image.png'">
+              <span class="fw-semibold small text-truncate" style="color:var(--color-text);">{{ item.name }}</span>
+            </div>
+            <span class="badge rounded-pill" style="background:var(--color-primary-pale); color:var(--color-primary-dark);">{{ item.times_worn }}x</span>
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted small mb-0">Log wears on your garments to see your most-worn favorites.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-header">
+        <h5 class="card-title mb-0">Wardrobe Value &amp; Budget</h5>
+        <a href="{% url 'shopping_budget' %}" class="small fw-semibold">Budget →</a>
+      </div>
+      <div class="card-body">
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted small">Estimated Wardrobe Value</span>
+          <span class="fw-bold">{{ user.profile.currency }} {{ total_value|floatformat:0 }}</span>
+        </div>
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted small">Unused (30+ days)</span>
+          <span class="fw-semibold">{{ unused_items }} items</span>
+        </div>
+        {% if current_budget %}
+        <div class="d-flex justify-content-between mb-1">
+          <span class="text-muted small">Monthly Budget Used</span>
+          <span class="fw-semibold">{{ current_budget.utilization_percent }}%</span>
+        </div>
+        <div class="progress-outfit">
+          <div class="progress-fill" style="width:{{ current_budget.utilization_percent|floatformat:0 }}%; max-width:100%;"></div>
+        </div>
+        {% else %}
+        <a href="{% url 'shopping_budget' %}" class="btn btn-secondary btn-sm mt-2">Set Monthly Budget</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recently Added Clothing & Recent Activities -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header">
+        <h5 class="card-title mb-0">Recently Added Clothing</h5>
+        <a href="{% url 'wardrobe' %}" class="small fw-semibold">View Gallery →</a>
+      </div>
+      <div class="card-body">
+        {% if recent_items %}
+        <div class="row g-3">
+          {% for item in recent_items %}
+          <div class="col-6 col-md-3">
+            <a href="{% url 'clothing_detail' item.pk %}" class="text-decoration-none">
+              <div class="clothing-card h-100">
+                <div class="clothing-card-image">
+                  <img src="{{ item.get_image_url }}" alt="{{ item.name }}" onerror="this.src='/static/images/no_image.png'">
+                  <span class="clothing-card-badge badge-status status-{{ item.status }}">{{ item.get_status_display }}</span>
+                </div>
+                <div class="clothing-card-body">
+                  <div class="clothing-card-title">{{ item.name }}</div>
+                  <div class="clothing-card-meta">
+                    <span>{{ item.category.name|default:"Item" }}</span>
+                    {% if item.color %}<span>• {{ item.color|title }}</span>{% endif %}
+                  </div>
+                </div>
+              </div>
+            </a>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state py-4">
+          <div class="empty-state-icon">👕</div>
+          <div class="empty-state-title">Your Wardrobe Is Empty</div>
+          <p class="empty-state-desc">Add your first clothing item to start building outfits and getting smart picks.</p>
+          <a href="{% url 'add_clothing' %}" class="btn btn-primary btn-sm">Add First Item</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header">
+        <h5 class="card-title mb-0">Recent Activities</h5>
+      </div>
+      <div class="card-body">
+        {% if recent_activities %}
+        <div class="d-flex flex-column gap-3">
+          {% for act in recent_activities %}
+          <a href="{{ act.url }}" class="d-flex align-items-center gap-3 text-decoration-none p-2 rounded" style="background:var(--color-bg);">
+            <div class="stat-icon {{ act.color }}" style="width:38px; height:38px; font-size:16px; border-radius:10px;">
+              <i class="bi {{ act.icon }}"></i>
+            </div>
+            <div class="flex-fill" style="min-width:0;">
+              <div class="fw-semibold text-truncate" style="font-size:13px; color:var(--color-text);">{{ act.title }}</div>
+              <div class="text-muted" style="font-size:12px;">{{ act.meta }}</div>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted small mb-0">No recent activity yet. Add clothes or create an outfit to get started!</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Upcoming Planned Outfits & Recently Viewed -->
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header">
+        <h5 class="card-title mb-0">Upcoming Planned Outfits</h5>
+        <a href="{% url 'outfit_calendar' %}" class="small fw-semibold">Full Calendar →</a>
+      </div>
+      <div class="card-body">
+        {% if upcoming_outfits %}
+        <div class="list-group list-group-flush">
+          {% for entry in upcoming_outfits %}
+          <div class="list-group-item d-flex justify-content-between align-items-center px-0 bg-transparent">
+            <div>
+              <div class="fw-semibold">{{ entry.date|date:"D, M j" }} — {{ entry.outfit.name|default:"Planned Look" }}</div>
+              <div class="text-muted small">{{ entry.occasion|default:"General" }}</div>
+            </div>
+            <a href="{% url 'edit_calendar_entry' entry.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted small mb-2">No upcoming outfits planned for the next 7 days.</p>
+        <a href="{% url 'schedule_outfit' %}" class="btn btn-outline-primary btn-sm">Plan an Outfit</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header">
+        <h5 class="card-title mb-0">Recently Viewed Clothing</h5>
+        <a href="{% url 'wardrobe' %}" class="small fw-semibold">Browse →</a>
+      </div>
+      <div class="card-body">
+        {% if recently_viewed %}
+        <div class="row g-2">
+          {% for rv in recently_viewed %}
+          <div class="col-4 col-sm-2">
+            <a href="{% url 'clothing_detail' rv.clothing_item.pk %}" title="{{ rv.clothing_item.name }}">
+              <img src="{{ rv.clothing_item.get_image_url }}" alt="{{ rv.clothing_item.name }}"
+                   class="w-100 rounded" style="aspect-ratio:1/1; object-fit:cover; border:1px solid var(--color-border-light);"
+                   onerror="this.src='/static/images/no_image.png'">
+            </a>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted small mb-0">Items you inspect will appear here for quick access.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ weekly_activity|json_script:"dash-weekly-json" }}
+{{ categories|json_script:"dash-cat-json" }}
+{{ season_stats|json_script:"dash-season-json" }}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const weekly = JSON.parse(document.getElementById('dash-weekly-json').textContent || '[]');
+  if (weekly.length) {
+    initChart('dashWeeklyChart', 'bar', weekly.map(w => w.day), [
+      { label: 'Worn', data: weekly.map(w => w.wears), backgroundColor: '#c17f4a', borderRadius: 6 },
+      { label: 'Planned', data: weekly.map(w => w.planned), backgroundColor: '#7c5cbf', borderRadius: 6 }
+    ]);
+  }
+  const cats = JSON.parse(document.getElementById('dash-cat-json').textContent || '[]');
+  if (cats.length) {
+    initChart('dashCategoryChart', 'doughnut', cats.map(c => c['category__name'] || 'Other'), {
+      label: 'Items', data: cats.map(c => c.count), backgroundColor: CHART_COLORS
+    });
+  }
+  const seasons = JSON.parse(document.getElementById('dash-season-json').textContent || '[]');
+  if (seasons.length) {
+    initChart('dashSeasonChart', 'pie', seasons.map(s => s.season), {
+      label: 'Items', data: seasons.map(s => s.count), backgroundColor: CHART_COLORS
+    });
+  }
+});
+</script>
+{% endblock %}

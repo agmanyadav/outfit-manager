@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if entry %}Edit Scheduled Outfit{% else %}Schedule Outfit{% endif %} – OUTFIT{% endblock %}
+{% block breadcrumb_active %}{% if entry %}Edit Schedule{% else %}Schedule Outfit{% endif %}{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{% if entry %}Edit Scheduled Outfit{% else %}Schedule an Outfit{% endif %}</h1>
+    <p class="page-subtitle">Assign an outfit and occasion to any date on your calendar.</p>
+  </div>
+  <a href="{% url 'outfit_calendar' %}" class="btn btn-secondary btn-sm">← Back to Calendar</a>
+</div>
+
+<div class="card" style="max-width:620px;">
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label" for="{{ form.date.id_for_label }}">Date *</label>
+        {{ form.date }}
+        {% for e in form.date.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="{{ form.outfit.id_for_label }}">Select Outfit</label>
+        {{ form.outfit }}
+        {% if not outfits %}
+        <div class="form-text">No saved outfits yet. <a href="{% url 'create_outfit' %}">Create an outfit first</a> or leave blank with an occasion note.</div>
+        {% endif %}
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="{{ form.occasion.id_for_label }}">Occasion / Event</label>
+        {{ form.occasion }}
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="{{ form.notes.id_for_label }}">Notes</label>
+        {{ form.notes }}
+      </div>
+      <div class="form-check mb-2">
+        {{ form.is_special_occasion }}
+        <label class="form-check-label" for="{{ form.is_special_occasion.id_for_label }}">Special Occasion</label>
+      </div>
+      <div class="form-check mb-4">
+        {{ form.reminder }}
+        <label class="form-check-label" for="{{ form.reminder.id_for_label }}">Enable Reminder</label>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-calendar-check"></i> Save Schedule</button>
+        <a href="{% url 'outfit_calendar' %}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

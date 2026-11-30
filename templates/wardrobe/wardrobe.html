@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}Virtual Wardrobe – OUTFIT{% endblock %}
+{% block breadcrumb_active %}Virtual Wardrobe{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Virtual Wardrobe</h1>
+    <p class="page-subtitle">{{ total_count }} curated piece{{ total_count|pluralize }} in your current view.</p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{% url 'export_wardrobe_csv' %}" class="btn btn-secondary btn-sm"><i class="bi bi-download"></i> Export CSV</a>
+    <a href="{% url 'add_clothing' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Add Clothing</a>
+  </div>
+</div>
+
+<!-- Category-based Pill Navigation -->
+<div class="category-pill-bar">
+  <a href="{% url 'wardrobe' %}?q={{ search_q|urlencode }}&color={{ color_filter|urlencode }}&season={{ season_filter|urlencode }}&occasion={{ occasion_filter|urlencode }}&status={{ status_filter|urlencode }}&sort={{ sort_by|urlencode }}"
+     class="filter-chip {% if not category_filter %}active{% endif %}">
+    <i class="bi bi-grid"></i> All Categories
+  </a>
+  {% for cat in categories %}
+  <a href="{% url 'wardrobe' %}?category={{ cat.slug|urlencode }}&q={{ search_q|urlencode }}&color={{ color_filter|urlencode }}&season={{ season_filter|urlencode }}&occasion={{ occasion_filter|urlencode }}&status={{ status_filter|urlencode }}&sort={{ sort_by|urlencode }}"
+     class="filter-chip {% if category_filter == cat.slug %}active{% endif %}">
+    {% if cat.icon %}<i class="bi {{ cat.icon }}"></i>{% endif %} {{ cat.name }}
+  </a>
+  {% endfor %}
+</div>
+
+<!-- Search & Advanced Filters -->
+<form method="get" class="filter-bar">
+  <input type="hidden" name="category" value="{{ category_filter }}">
+  <div class="flex-fill" style="min-width:190px;">
+    <input type="text" name="q" value="{{ search_q }}" class="form-control" placeholder="Search name, brand, color, tags...">
+  </div>
+  <div style="min-width:130px;">
+    <input type="text" name="color" value="{{ color_filter }}" list="wardrobeColors" class="form-control" placeholder="Color">
+    <datalist id="wardrobeColors">
+      {% for col in distinct_colors %}<option value="{{ col }}">{% endfor %}
+    </datalist>
+  </div>
+  <div style="min-width:130px;">
+    <select name="season" class="form-select">
+      <option value="">All Seasons</option>
+      {% for val, label in seasons %}
+      <option value="{{ val }}" {% if season_filter == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div style="min-width:140px;">
+    <select name="occasion" class="form-select">
+      <option value="">All Occasions</option>
+      {% for val, label in occasions %}
+      <option value="{{ val }}" {% if occasion_filter == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div style="min-width:135px;">
+    <select name="status" class="form-select">
+      <option value="">Any Status</option>
+      <option value="unused" {% if status_filter == 'unused' %}selected{% endif %}>Unused (30+ days)</option>
+      {% for val, label in statuses %}
+      <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div style="min-width:155px;">
+    <select name="sort" class="form-select">
+      <option value="-created_at" {% if sort_by == '-created_at' %}selected{% endif %}>Recently Added</option>
+      <option value="created_at" {% if sort_by == 'created_at' %}selected{% endif %}>Oldest First</option>
+      <option value="category" {% if sort_by == 'category' %}selected{% endif %}>Category (A-Z)</option>
+      <option value="color" {% if sort_by == 'color' %}selected{% endif %}>Color (A-Z)</option>
+      <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Name (A-Z)</option>
+      <option value="-times_worn" {% if sort_by == '-times_worn' %}selected{% endif %}>Most Worn</option>
+      <option value="-purchase_price" {% if sort_by == '-purchase_price' %}selected{% endif %}>Price High-Low</option>
+      <option value="purchase_price" {% if sort_by == 'purchase_price' %}selected{% endif %}>Price Low-High</option>
+    </select>
+  </div>
+  <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-funnel-fill"></i> Apply</button>
+  {% if search_q or category_filter or color_filter or season_filter or occasion_filter or status_filter %}
+  <a href="{% url 'wardrobe' %}" class="btn btn-secondary btn-sm">Reset</a>
+  {% endif %}
+</form>
+
+{% if page_obj.object_list %}
+<div class="row g-3">
+  {% for item in page_obj %}
+  <div class="col-6 col-md-4 col-lg-3">
+    <div class="clothing-card h-100">
+      <div class="clothing-card-image">
+        <a href="{% url 'clothing_detail' item.pk %}">
+          <img src="{{ item.get_image_url }}" alt="{{ item.name }}" onerror="this.src='/static/images/no_image.png'">
+        </a>
+        <span class="clothing-card-badge badge-status status-{{ item.status }}">{{ item.get_status_display }}</span>
+        <button type="button" class="clothing-card-fav {% if item.is_favorite %}active{% endif %}"
+                onclick="toggleFavorite('{% url 'toggle_favorite_clothing' item.pk %}', this)" title="Toggle Favorite">
+          <i class="bi {% if item.is_favorite %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+        </button>
+        <div class="clothing-card-overlay">
+          <button type="button" class="btn btn-primary btn-sm flex-fill justify-content-center"
+                  onclick="openClothingQuickView('{% url 'clothing_detail_json' item.pk %}')">
+            <i class="bi bi-eye"></i> Quick View
+          </button>
+          <a href="{% url 'edit_clothing' item.pk %}" class="btn btn-secondary btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
+          <a href="{% url 'delete_clothing' item.pk %}" class="btn btn-danger btn-sm" title="Delete"><i class="bi bi-trash"></i></a>
+        </div>
+      </div>
+      <div class="clothing-card-body">
+        <a href="{% url 'clothing_detail' item.pk %}" class="text-decoration-none">
+          <div class="clothing-card-title">{{ item.name }}</div>
+        </a>
+        <div class="clothing-card-meta justify-content-between">
+          <span>{{ item.category.name|default:"Uncategorized" }}</span>
+          <span class="badge rounded-pill" style="background:var(--color-bg-secondary); color:var(--color-text-secondary); font-weight:500;">
+            {% if item.color_hex %}<span class="color-swatch me-1" style="background:{{ item.color_hex }};"></span>{% endif %}
+            {{ item.color|default:"-"|title }}
+          </span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mt-2" style="font-size:11px; color:var(--color-text-muted);">
+          <span>{{ item.get_season_display }} • {{ item.get_occasion_display }}</span>
+          <span class="fw-semibold">Worn {{ item.times_worn }}x</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav class="mt-4 d-flex justify-content-center">
+  <ul class="pagination">
+    {% if page_obj.has_previous %}
+    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search_q|urlencode }}&category={{ category_filter|urlencode }}&color={{ color_filter|urlencode }}&season={{ season_filter|urlencode }}&occasion={{ occasion_filter|urlencode }}&status={{ status_filter|urlencode }}&sort={{ sort_by|urlencode }}">Previous</a></li>
+    {% endif %}
+    <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+    {% if page_obj.has_next %}
+    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search_q|urlencode }}&category={{ category_filter|urlencode }}&color={{ color_filter|urlencode }}&season={{ season_filter|urlencode }}&occasion={{ occasion_filter|urlencode }}&status={{ status_filter|urlencode }}&sort={{ sort_by|urlencode }}">Next</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="card">
+  <div class="empty-state">
+    <div class="empty-state-icon">🧥</div>
+    <div class="empty-state-title">No Matching Clothing Items Found</div>
+    <p class="empty-state-desc">
+      {% if search_q or category_filter or color_filter or season_filter or occasion_filter or status_filter %}
+      No items match your active filters. Try clearing some filters or searching with different keywords.
+      {% else %}
+      Your digital wardrobe is empty. Add your favorite shirts, jeans, dresses, and shoes to begin!
+      {% endif %}
+    </p>
+    <div class="d-flex justify-content-center gap-2">
+      {% if search_q or category_filter or color_filter or season_filter or occasion_filter or status_filter %}
+      <a href="{% url 'wardrobe' %}" class="btn btn-secondary">Clear All Filters</a>
+      {% endif %}
+      <a href="{% url 'add_clothing' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Clothing Item</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

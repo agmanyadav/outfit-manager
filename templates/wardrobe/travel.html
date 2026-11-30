@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Travel Planner – OUTFIT{% endblock %}
+{% block breadcrumb_active %}Travel Planner{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Travel Packing Planner</h1>
+    <p class="page-subtitle">Create a trip and auto-generate a packing checklist from your wardrobe.</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header"><h5 class="card-title mb-0">New Travel Plan</h5></div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.destination.id_for_label }}">Destination *</label>
+            {{ form.destination }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.start_date.id_for_label }}">Start Date *</label>
+            {{ form.start_date }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.end_date.id_for_label }}">End Date *</label>
+            {{ form.end_date }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.trip_type.id_for_label }}">Trip Type</label>
+            {{ form.trip_type }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.weather.id_for_label }}">Expected Weather</label>
+            {{ form.weather }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.notes.id_for_label }}">Notes</label>
+            {{ form.notes }}
+          </div>
+          <button type="submit" class="btn btn-primary w-100 justify-content-center">Create Packing List</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header"><h5 class="card-title mb-0">Your Trips ({{ plans.count }})</h5></div>
+      <div class="card-body">
+        {% if plans %}
+        <div class="d-flex flex-column gap-3">
+          {% for plan in plans %}
+          <div class="p-3 rounded d-flex justify-content-between align-items-center flex-wrap gap-2" style="background:var(--color-bg); border:1px solid var(--color-border-light);">
+            <div>
+              <div class="fw-bold">{{ plan.destination }}</div>
+              <div class="small text-muted">{{ plan.start_date|date:"M d" }} – {{ plan.end_date|date:"M d, Y" }} • {{ plan.get_trip_type_display }} ({{ plan.duration }} days)</div>
+            </div>
+            <div class="d-flex gap-2">
+              <a href="{% url 'travel_detail' plan.pk %}" class="btn btn-primary btn-sm">Open Checklist</a>
+              <form method="post" action="{% url 'delete_travel_plan' plan.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></button>
+              </form>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted small mb-0">No trips planned yet. Add your next destination on the left.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+
+{% block title %}Outfit Mix &amp; Match Studio – OUTFIT{% endblock %}
+{% block breadcrumb_active %}Outfit Studio{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Outfit Mix &amp; Match Studio</h1>
+    <p class="page-subtitle">Pick tops, bottoms, shoes, and accessories separately with an instant live look preview.</p>
+  </div>
+  <a href="{% url 'my_outfits' %}" class="btn btn-secondary btn-sm">← Back to Outfits</a>
+</div>
+
+<form method="post" enctype="multipart/form-data" id="outfitForm">
+  {% csrf_token %}
+  <div class="row g-4">
+    <!-- Left: Live Outfit Preview & Details -->
+    <div class="col-lg-4">
+      <div class="card mb-3">
+        <div class="card-header">
+          <h5 class="card-title mb-0">Live Outfit Preview</h5>
+          <span class="badge rounded-pill" style="background:var(--color-primary-pale); color:var(--color-primary-dark);" id="selectedCount">0 items selected</span>
+        </div>
+        <div class="card-body">
+          <div class="studio-preview-board" id="studioPreviewBoard"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h5 class="card-title mb-0">Outfit Details</h5></div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.name.id_for_label }}">Outfit Name *</label>
+            {{ form.name }}
+            {% for e in form.name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label" for="{{ form.occasion.id_for_label }}">Occasion</label>
+              {{ form.occasion }}
+            </div>
+            <div class="col-6">
+              <label class="form-label" for="{{ form.season.id_for_label }}">Season</label>
+              {{ form.season }}
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.description.id_for_label }}">Description</label>
+            {{ form.description }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.cover_image.id_for_label }}">Cover Photo (Optional)</label>
+            <div class="d-flex align-items-center gap-3 mb-2">
+              <div class="img-preview-wrapper" style="width:72px; height:72px;">
+                <img id="cover_image_preview" src="/static/images/no_outfit.png" alt="Cover preview">
+              </div>
+              <div class="flex-fill">{{ form.cover_image }}</div>
+            </div>
+          </div>
+          <div class="form-check mb-4">
+            {{ form.is_favorite }}
+            <label class="form-check-label" for="{{ form.is_favorite.id_for_label }}">Save to Favorites</label>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 justify-content-center">
+            <i class="bi bi-check-lg"></i> Save Outfit Combination
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Separate Selection Areas -->
+    <div class="col-lg-8">
+      <div class="card" id="outfitItemSelector">
+        <div class="card-header">
+          <h5 class="card-title mb-0">Select Pieces by Category</h5>
+          <span class="small text-muted">Click any item to add or swap</span>
+        </div>
+        <div class="card-body">
+          {% if clothing_items %}
+
+          {% if studio_buckets.tops %}
+          <div class="studio-slot-section">
+            <div class="studio-slot-title"><span>👕 Tops</span><span class="badge bg-secondary">{{ studio_buckets.tops|length }}</span></div>
+            <div class="row g-2">
+              {% for item in studio_buckets.tops %}
+              <div class="col-6 col-sm-4 col-md-3">
+                <div class="item-selector-card position-relative bg-surface border h-100"
+                     data-item-id="{{ item.id }}" data-item-name="{{ item.name }}" data-item-color="{{ item.color|title }}"
+                     data-item-img="{{ item.get_image_url }}" data-slot-label="Top"
+                     data-cat-slug="{{ item.category.slug|default:'' }}" data-cat-name="{{ item.category.name|default:'' }}">
+                  <img src="{{ item.get_image_url }}" alt="{{ item.name }}" class="w-100" style="aspect-ratio:1/1; object-fit:cover;" onerror="this.src='/static/images/no_image.png'">
+                  <div class="p-2">
+                    <div class="fw-semibold text-truncate" style="font-size:12px;">{{ item.name }}</div>
+                    <div class="text-muted text-truncate" style="font-size:11px;">{{ item.color|default:"-"|title }}</div>
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          {% if studio_buckets.bottoms %}
+          <div class="studio-slot-section">
+            <div class="studio-slot-title"><span>👖 Bottoms</span><span class="badge bg-secondary">{{ studio_buckets.bottoms|length }}</span></div>
+            <div class="row g-2">
+              {% for item in studio_buckets.bottoms %}
+              <div class="col-6 col-sm-4 col-md-3">
+                <div class="item-selector-card position-relative bg-surface border h-100"
+                     data-item-id="{{ item.id }}" data-item-name="{{ item.name }}" data-item-color="{{ item.color|title }}"
+                     data-item-img="{{ item.get_image_url }}" data-slot-label="Bottom"
+                     data-cat-slug="{{ item.category.slug|default:'' }}" data-cat-name="{{ item.category.name|default:'' }}">
+                  <img src="{{ item.get_image_url }}" alt="{{ item.name }}" class="w-100" style="aspect-ratio:1/1; object-fit:cover;" onerror="this.src='/static/images/no_image.png'">
+                  <div class="p-2">
+                    <div class="fw-semibold text-truncate" style="font-size:12px;">{{ item.name }}</div>
+                    <div class="text-muted text-truncate" style="font-size:11px;">{{ item.color|default:"-"|title }}</div>
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          {% if studio_buckets.shoes %}
+          <div class="studio-slot-section">
+            <div class="studio-slot-title"><span>👟 Shoes &amp; Footwear</span><span class="badge bg-secondary">{{ studio_buckets.shoes|length }}</span></div>
+            <div class="row g-2">
+              {% for item in studio_buckets.shoes %}
+              <div class="col-6 col-sm-4 col-md-3">
+                <div class="item-selector-card position-relative bg-surface border h-100"
+                     data-item-id="{{ item.id }}" data-item-name="{{ item.name }}" data-item-color="{{ item.color|title }}"
+                     data-item-img="{{ item.get_image_url }}" data-slot-label="Shoes"
+                     data-cat-slug="{{ item.category.slug|default:'' }}" data-cat-name="{{ item.category.name|default:'' }}">
+                  <img src="{{ item.get_image_url }}" alt="{{ item.name }}" class="w-100" style="aspect-ratio:1/1; object-fit:cover;" onerror="this.src='/static/images/no_image.png'">
+                  <div class="p-2">
+                    <div class="fw-semibold text-truncate" style="font-size:12px;">{{ item.name }}</div>
+                    <div class="text-muted text-truncate" style="font-size:11px;">{{ item.color|default:"-"|title }}</div>
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          {% if studio_buckets.accessories %}
+          <div class="studio-slot-section">
+            <div class="studio-slot-title"><span>👜 Accessories</span><span class="badge bg-secondary">{{ studio_buckets.accessories|length }}</span></div>
+            <div class="row g-2">
+              {% for item in studio_buckets.accessories %}
+              <div class="col-6 col-sm-4 col-md-3">
+                <div class="item-selector-card position-relative bg-surface border h-100"
+                     data-item-id="{{ item.id }}" data-item-name="{{ item.name }}" data-item-color="{{ item.color|title }}"
+                     data-item-img="{{ item.get_image_url }}" data-slot-label="Accessory"
+                     data-cat-slug="{{ item.category.slug|default:'' }}" data-cat-name="{{ item.category.name|default:'' }}">
+                  <img src="{{ item.get_image_url }}" alt="{{ item.name }}" class="w-100" style="aspect-ratio:1/1; object-fit:cover;" onerror="this.src='/static/images/no_image.png'">
+                  <div class="p-2">
+                    <div class="fw-semibold text-truncate" style="font-size:12px;">{{ item.name }}</div>
+                    <div class="text-muted text-truncate" style="font-size:11px;">{{ item.color|default:"-"|title }}</div>
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          {% if studio_buckets.other %}
+          <div class="studio-slot-section mb-0">
+            <div class="studio-slot-title"><span>🧥 Dresses, Outerwear &amp; More</span><span class="badge bg-secondary">{{ studio_buckets.other|length }}</span></div>
+            <div class="row g-2">
+              {% for item in studio_buckets.other %}
+              <div class="col-6 col-sm-4 col-md-3">
+                <div class="item-selector-card position-relative bg-surface border h-100"
+                     data-item-id="{{ item.id }}" data-item-name="{{ item.name }}" data-item-color="{{ item.color|title }}"
+                     data-item-img="{{ item.get_image_url }}" data-slot-label="{{ item.category.name|default:'Piece' }}"
+                     data-cat-slug="{{ item.category.slug|default:'' }}" data-cat-name="{{ item.category.name|default:'' }}">
+                  <img src="{{ item.get_image_url }}" alt="{{ item.name }}" class="w-100" style="aspect-ratio:1/1; object-fit:cover;" onerror="this.src='/static/images/no_image.png'">
+                  <div class="p-2">
+                    <div class="fw-semibold text-truncate" style="font-size:12px;">{{ item.name }}</div>
+                    <div class="text-muted text-truncate" style="font-size:11px;">{{ item.category.name|default:"Item" }}{% if item.color %} • {{ item.color|title }}{% endif %}</div>
+                  </div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          {% else %}
+          <div class="empty-state py-4">
+            <div class="empty-state-icon">👕</div>
+            <div class="empty-state-title">No Available Items</div>
+            <p class="empty-state-desc">Add clean, available clothing items to your wardrobe first.</p>
+            <a href="{% url 'add_clothing' %}" class="btn btn-primary btn-sm">Add Clothing Item</a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}

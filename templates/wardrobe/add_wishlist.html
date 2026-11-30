@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if item %}Edit Wishlist Item{% else %}Add Wishlist Item{% endif %} – OUTFIT{% endblock %}
+{% block breadcrumb_active %}{% if item %}Edit Wishlist{% else %}Add Wishlist{% endif %}{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{% if item %}Edit "{{ item.name }}"{% else %}Add Wishlist Item{% endif %}</h1>
+  </div>
+  <a href="{% url 'wishlist' %}" class="btn btn-secondary btn-sm">← Back to Wishlist</a>
+</div>
+
+<div class="card" style="max-width:640px;">
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="{{ form.name.id_for_label }}">Item Name *</label>
+          {{ form.name }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="{{ form.brand.id_for_label }}">Brand</label>
+          {{ form.brand }}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="{{ form.category.id_for_label }}">Category</label>
+          {{ form.category }}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="{{ form.estimated_price.id_for_label }}">Estimated Price</label>
+          {{ form.estimated_price }}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="{{ form.priority.id_for_label }}">Priority</label>
+          {{ form.priority }}
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="{{ form.product_url.id_for_label }}">Product URL</label>
+          {{ form.product_url }}
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="{{ form.notes.id_for_label }}">Notes</label>
+          {{ form.notes }}
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary mt-4"><i class="bi bi-check-lg"></i> Save Item</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

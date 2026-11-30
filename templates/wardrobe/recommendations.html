@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}Smart Style Recommendations – OUTFIT{% endblock %}
+{% block breadcrumb_active %}Smart Picks{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Smart Style Recommendation Engine</h1>
+    <p class="page-subtitle">Tailored outfits built strictly from your available wardrobe using color harmony, season, occasion, and style rules.</p>
+  </div>
+  <a href="{% url 'ai_assistant' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-robot"></i> Open AI Assistant</a>
+</div>
+
+<form method="get" class="filter-bar">
+  <div style="min-width:155px;">
+    <label class="form-label mb-1" for="{{ form.occasion.id_for_label }}">Occasion</label>
+    {{ form.occasion }}
+  </div>
+  <div style="min-width:155px;">
+    <label class="form-label mb-1" for="{{ form.season.id_for_label }}">Weather / Season</label>
+    {{ form.season }}
+  </div>
+  <div style="min-width:155px;">
+    <label class="form-label mb-1" for="{{ form.preferred_color.id_for_label }}">Preferred Color</label>
+    {{ form.preferred_color }}
+  </div>
+  <div style="min-width:155px;">
+    <label class="form-label mb-1" for="{{ form.style.id_for_label }}">Style Preference</label>
+    {{ form.style }}
+  </div>
+  <div style="min-width:165px;">
+    <label class="form-label mb-1" for="{{ form.look_type.id_for_label }}">Formal or Casual</label>
+    {{ form.look_type }}
+  </div>
+  <div style="min-width:155px;">
+    <label class="form-label mb-1" for="{{ form.city.id_for_label }}">City (Optional)</label>
+    {{ form.city }}
+  </div>
+  <div class="align-self-end">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-stars"></i> Recommend</button>
+  </div>
+</form>
+
+{% if weather %}
+<div class="card mb-4" style="background:linear-gradient(135deg, var(--color-primary-pale), var(--color-surface));">
+  <div class="card-body d-flex align-items-center justify-content-between flex-wrap gap-3">
+    <div>
+      <div class="small text-muted fw-semibold text-uppercase">Live Weather in {{ weather.city }}</div>
+      <div class="font-display fw-bold" style="font-size:24px;">{{ weather.temperature }}°C — {{ weather.description }}</div>
+      <div class="small text-muted">Feels like {{ weather.feels_like }}°C • Humidity {{ weather.humidity }}%</div>
+    </div>
+    <span class="badge rounded-pill" style="background:var(--color-surface); color:var(--color-primary-dark); padding:8px 14px;">Weather-Adjusted Picks</span>
+  </div>
+</div>
+{% endif %}
+
+{% if recommendations %}
+<div class="row g-4 mb-5">
+  {% for rec in recommendations %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100 d-flex flex-column">
+      <div class="card-header">
+        <span class="badge rounded-pill" style="background:var(--color-primary-pale); color:var(--color-primary-dark);">
+          {{ rec.score }}% Match
+        </span>
+        <span class="small text-muted text-capitalize">
+          {% if rec.type == 'saved' %}Saved Outfit{% else %}Smart Combo{% endif %}
+        </span>
+      </div>
+      <div class="card-body d-flex flex-column">
+        <h5 class="font-display fw-bold mb-1 text-capitalize">
+          {% if rec.type == 'saved' and rec.outfit %}{{ rec.outfit.name }}{% else %}{{ rec.occasion }} Look{% endif %}
+        </h5>
+        <p class="small text-muted mb-2">{{ rec.description }}</p>
+
+        {% if rec.reasons %}
+        <div class="mb-3 p-2 rounded" style="background:var(--color-bg); font-size:12px;">
+          <div class="fw-semibold text-primary mb-1"><i class="bi bi-lightbulb-fill me-1"></i>Why This Works</div>
+          {% for reason in rec.reasons %}
+          <div class="text-muted">• {{ reason }}</div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="row g-2 mb-3">
+          {% for item in rec.items|slice:":4" %}
+          <div class="col-4">
+            <a href="{% url 'clothing_detail' item.pk %}" class="text-decoration-none">
+              <img src="{{ item.get_image_url }}" alt="{{ item.name }}" class="w-100 rounded" style="aspect-ratio:1/1; object-fit:cover;" onerror="this.src='/static/images/no_image.png'">
+              <div class="small text-truncate mt-1" style="color:var(--color-text);">{{ item.name }}</div>
+            </a>
+          </div>
+          {% endfor %}
+        </div>
+
+        {% if rec.type == 'saved' and rec.outfit %}
+        <div class="mt-auto">
+          <a href="{% url 'outfit_detail' rec.outfit.pk %}" class="btn btn-outline-primary btn-sm w-100 justify-content-center">View Outfit</a>
+        </div>
+        {% else %}
+        <form method="post" action="{% url 'save_recommended_outfit' %}" class="mt-auto">
+          {% csrf_token %}
+          <input type="hidden" name="name" value="{{ rec.occasion|title }} Smart Look">
+          <input type="hidden" name="occasion" value="{{ rec.occasion }}">
+          <input type="hidden" name="season" value="{{ rec.season }}">
+          <input type="hidden" name="description" value="{{ rec.description }}">
+          {% for item in rec.items %}
+          <input type="hidden" name="item_ids" value="{{ item.pk }}">
+          {% endfor %}
+          <button type="submit" class="btn btn-primary btn-sm w-100 justify-content-center">
+            <i class="bi bi-bookmark-plus"></i> Save as Outfit
+          </button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card mb-5">
+  <div class="empty-state">
+    <div class="empty-state-icon">💡</div>
+    <div class="empty-state-title">Add More Pieces for Outfit Combinations</div>
+    <p class="empty-state-desc">Add clean, available tops, bottoms, or dresses to your wardrobe so the recommendation engine can build combinations.</p>
+    <a href="{% url 'add_clothing' %}" class="btn btn-primary">Add Clothing Item</a>
+  </div>
+</div>
+{% endif %}
+
+{% if occasion_items %}
+<h4 class="font-display fw-bold mb-3">Available Pieces by Occasion</h4>
+<div class="row g-3">
+  {% for label, items in occasion_items.items %}
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header"><h6 class="card-title mb-0">{{ label }}</h6></div>
+      <div class="card-body">
+        <div class="row g-2">
+          {% for item in items %}
+          <div class="col-3">
+            <a href="{% url 'clothing_detail' item.pk %}" class="text-decoration-none">
+              <img src="{{ item.get_image_url }}" alt="{{ item.name }}" class="w-100 rounded" style="aspect-ratio:1/1; object-fit:cover;" onerror="this.src='/static/images/no_image.png'">
+              <div class="small text-truncate mt-1" style="color:var(--color-text);">{{ item.name }}</div>
+            </a>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

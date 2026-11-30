@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}About Project – OUTFIT{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width:960px;">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <a href="{% url 'landing' %}" class="text-decoration-none font-display fw-bold fs-4" style="color:var(--color-text);">👗 OUTFIT</a>
+    <div class="d-flex gap-2">
+      <a href="{% url 'contact' %}" class="btn btn-secondary btn-sm">Contact</a>
+      <a href="{% url 'login' %}" class="btn btn-primary btn-sm">Open App →</a>
+    </div>
+  </div>
+
+  <div class="card p-4 p-md-5 mb-4">
+    <div class="small text-primary fw-bold text-uppercase mb-2">About the Project</div>
+    <h1 class="font-display fw-bold mb-3">Smart Wardrobe &amp; Outfit Management System</h1>
+    <p style="color:var(--color-text-secondary); line-height:1.75;">
+      OUTFIT is a full-stack Django fashion-tech web application designed to help users organize their physical clothing digitally, eliminate decision fatigue, maximize wardrobe utilization, and plan outfits effortlessly for work, college, travel, and special events.
+    </p>
+    <hr class="divider">
+    <div class="row g-4">
+      <div class="col-md-6">
+        <h5 class="font-display fw-bold">Core Architecture</h5>
+        <ul class="small text-muted ps-3 mb-0">
+          <li class="mb-1"><strong>Backend:</strong> Python 3.14 &amp; Django 6.1 MVT architecture with SQLite persistence.</li>
+          <li class="mb-1"><strong>Image Processing:</strong> Pillow image validation, optimization &amp; dominant color extraction.</li>
+          <li class="mb-1"><strong>Recommendation Engine:</strong> Rule-based color harmony, season, occasion, and style matcher.</li>
+          <li><strong>Visualization:</strong> Interactive Chart.js dashboards &amp; FullCalendar scheduling.</li>
+        </ul>
+      </div>
+      <div class="col-md-6">
+        <h5 class="font-display fw-bold">Key Highlights</h5>
+        <ul class="small text-muted ps-3 mb-0">
+          <li class="mb-1">Strict per-user data isolation across wardrobe, outfits, calendar, and analytics.</li>
+          <li class="mb-1">Laundry &amp; availability tracking integrated directly into smart recommendations.</li>
+          <li class="mb-1">Shareable outfit lookbook links and cost-per-wear ROI tracking.</li>
+          <li>Responsive cream/charcoal/pastel UI with persistent Dark Mode.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">About OUTFIT</h1>
+    <p class="page-subtitle">Smart Wardrobe &amp; Outfit Management System architecture and capabilities.</p>
+  </div>
+</div>
+<div class="card p-4">
+  <p style="color:var(--color-text-secondary); line-height:1.75;">
+    OUTFIT unifies your digital closet, Mix &amp; Match Studio, Smart Recommendations, AI Fashion Assistant, FullCalendar Planner, Laundry Manager, Travel Packing Assistant, and Cost-Per-Wear Analytics in a single Django application.
+  </p>
+  <a href="{% url 'dashboard' %}" class="btn btn-primary btn-sm" style="width:fit-content;">Return to Dashboard</a>
+</div>
+{% endblock %}

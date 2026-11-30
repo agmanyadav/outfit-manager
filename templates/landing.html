@@ -1,0 +1,480 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="OUTFIT – Smart Wardrobe & Outfit Management System. Organize your clothes, build outfits, plan your style calendar, and get intelligent outfit suggestions.">
+  <title>OUTFIT – Smart Wardrobe &amp; Outfit Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <style>
+    body { background: var(--color-bg); color: var(--color-text); }
+    .landing-nav {
+      position: sticky; top: 0; z-index: 100;
+      padding: 16px 0;
+      background: rgba(250, 248, 245, 0.92);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--color-border-light);
+    }
+    .nav-brand {
+      font-family: var(--font-display);
+      font-size: 24px; font-weight: 700; color: var(--color-text);
+      display: inline-flex; align-items: center; gap: 10px;
+      text-decoration: none;
+    }
+    .nav-brand-badge {
+      background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+      color: #fff; border-radius: 10px; width: 38px; height: 38px;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
+      box-shadow: 0 4px 14px rgba(193, 127, 74, 0.28);
+    }
+    .hero-editorial {
+      padding: 72px 0 80px;
+      background:
+        radial-gradient(circle at 12% 20%, rgba(232, 168, 124, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 88% 80%, rgba(124, 92, 191, 0.10) 0%, transparent 45%),
+        linear-gradient(180deg, #faf8f5 0%, #f5f0e8 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .eyebrow-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-pill); padding: 7px 16px;
+      font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--color-primary-dark); margin-bottom: 22px; box-shadow: var(--shadow-sm);
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(36px, 5vw, 62px);
+      font-weight: 700; line-height: 1.12; color: var(--color-text); margin-bottom: 20px;
+    }
+    .hero-title span {
+      color: var(--color-primary);
+    }
+    .hero-panel {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-light);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      box-shadow: var(--shadow-lg);
+    }
+    .mini-wardrobe-card {
+      background: var(--color-bg);
+      border: 1px solid var(--color-border-light);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      height: 100%;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .mini-wardrobe-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+    .pastel-peach { background: #fdf3eb; }
+    .pastel-lavender { background: #f3effb; }
+    .pastel-sage { background: #eef7f2; }
+    .pastel-cream { background: #faf5ea; }
+    .intro-section { padding: 80px 0; background: var(--color-surface); border-top: 1px solid var(--color-border-light); border-bottom: 1px solid var(--color-border-light); }
+    .features-section { padding: 80px 0; background: var(--color-bg); }
+    .feature-box {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-light);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      height: 100%;
+      box-shadow: var(--shadow-sm);
+      transition: all var(--transition);
+    }
+    .feature-box:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--color-primary-light);
+    }
+    .feature-emoji {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: var(--color-primary-pale);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 26px; margin-bottom: 16px;
+    }
+    .how-section { padding: 80px 0; background: var(--color-bg-secondary); }
+    .step-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-light);
+      border-radius: var(--radius-lg);
+      padding: 28px 22px;
+      height: 100%;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+    }
+    .step-number {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+      color: #fff; font-weight: 700; font-size: 15px;
+      display: inline-flex; align-items: center; justify-content: center;
+      margin-bottom: 14px;
+    }
+    .highlight-band {
+      background: linear-gradient(135deg, #c17f4a, #a06535);
+      color: #fff; padding: 56px 0;
+    }
+    .cta-box {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-light);
+      border-radius: var(--radius-xl);
+      padding: 56px 32px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+    }
+    .landing-footer {
+      background: #f5f0e8;
+      border-top: 1px solid var(--color-border);
+      padding: 28px 0;
+      color: var(--color-text-secondary);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="landing-nav">
+  <div class="container d-flex align-items-center justify-content-between flex-wrap gap-3">
+    <a href="{% url 'landing' %}" class="nav-brand">
+      <span class="nav-brand-badge">👗</span>
+      <span>OUTFIT</span>
+    </a>
+    <div class="d-none d-md-flex align-items-center gap-4">
+      <a href="#about" class="text-decoration-none fw-semibold" style="color:var(--color-text-secondary);">Overview</a>
+      <a href="#features" class="text-decoration-none fw-semibold" style="color:var(--color-text-secondary);">Features</a>
+      <a href="#demo-walkthrough" class="text-decoration-none fw-semibold" style="color:var(--color-text-secondary);">Demo Guide</a>
+      <a href="{% url 'about' %}" class="text-decoration-none fw-semibold" style="color:var(--color-text-secondary);">About Project</a>
+      <a href="{% url 'contact' %}" class="text-decoration-none fw-semibold" style="color:var(--color-text-secondary);">Contact</a>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      {% if user.is_authenticated %}
+      <a href="{% url 'dashboard' %}" class="btn btn-primary btn-sm px-3">Go to Dashboard →</a>
+      {% else %}
+      <a href="{% url 'login' %}" class="btn btn-secondary btn-sm px-3">Log In</a>
+      <a href="{% url 'register' %}" class="btn btn-primary btn-sm px-3">Create Account</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero-editorial">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="eyebrow-pill">
+          <i class="bi bi-stars"></i> Smart Wardrobe &amp; Outfit Management
+        </div>
+        <h1 class="hero-title">
+          Curate Your Closet,<br>
+          <span>Dress Effortlessly</span>
+        </h1>
+        <p style="font-size:17px; color:var(--color-text-secondary); line-height:1.75; margin-bottom:28px; max-width:520px;">
+          Organize every garment in one digital closet, combine tops, bottoms, shoes, and accessories into polished looks, plan weekly outfits on your calendar, and discover smart AI-assisted styling tailored to your wardrobe.
+        </p>
+        <div class="d-flex flex-wrap gap-3 mb-4">
+          {% if user.is_authenticated %}
+          <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg">
+            <i class="bi bi-grid-1x2-fill"></i> Open My Dashboard
+          </a>
+          <a href="{% url 'wardrobe' %}" class="btn btn-outline-primary btn-lg">
+            Browse Wardrobe
+          </a>
+          {% else %}
+          <a href="{% url 'register' %}" class="btn btn-primary btn-lg">
+            <i class="bi bi-stars"></i> Start Free Today
+          </a>
+          <a href="{% url 'login' %}" class="btn btn-secondary btn-lg">
+            <i class="bi bi-box-arrow-in-right"></i> Sign In
+          </a>
+          {% endif %}
+        </div>
+        <div class="d-flex flex-wrap gap-4">
+          {% for bullet in feature_bullets %}
+          <div class="d-flex align-items-center gap-2" style="color:var(--color-text-secondary); font-size:14px; font-weight:500;">
+            <i class="bi bi-check-circle-fill text-primary"></i>
+            <span>{{ bullet }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="hero-panel">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <div style="font-size:12px; text-transform:uppercase; letter-spacing:1.2px; color:var(--color-text-muted); font-weight:700;">Wardrobe Preview</div>
+              <div class="font-display fw-bold" style="font-size:20px;">Your Capsule Studio</div>
+            </div>
+            <span class="badge rounded-pill" style="background:var(--color-primary-pale); color:var(--color-primary-dark); padding:8px 14px; font-weight:600;">Smart &amp; Private</span>
+          </div>
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <div class="mini-wardrobe-card pastel-peach">
+                <div style="font-size:28px; margin-bottom:10px;">👗</div>
+                <div class="fw-bold mb-1">Digital Closet</div>
+                <div style="font-size:13px; color:var(--color-text-secondary);">Catalog items by category, color, season, occasion, brand &amp; price.</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="mini-wardrobe-card pastel-lavender">
+                <div style="font-size:28px; margin-bottom:10px;">✨</div>
+                <div class="fw-bold mb-1">Outfit Creator</div>
+                <div style="font-size:13px; color:var(--color-text-secondary);">Mix and match pieces with instant color compatibility scores.</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="mini-wardrobe-card pastel-sage">
+                <div style="font-size:28px; margin-bottom:10px;">📅</div>
+                <div class="fw-bold mb-1">Outfit Calendar</div>
+                <div style="font-size:13px; color:var(--color-text-secondary);">Schedule daily looks for work, events, and upcoming trips.</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="mini-wardrobe-card pastel-cream">
+                <div style="font-size:28px; margin-bottom:10px;">🤖</div>
+                <div class="fw-bold mb-1">AI Style Assistant</div>
+                <div style="font-size:13px; color:var(--color-text-secondary);">Pick an occasion, season &amp; style to get tailored recommendations.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Application Introduction -->
+<section class="intro-section" id="about">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-5">
+        <div style="font-size:12px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--color-primary); margin-bottom:10px;">Why OUTFIT</div>
+        <h2 class="font-display fw-bold mb-3" style="font-size:34px;">A Calm, Intelligent Home for Everything You Wear</h2>
+        <p style="color:var(--color-text-secondary); line-height:1.75; margin-bottom:20px;">
+          Most of us wear only a fraction of our closets because we forget what we own. OUTFIT brings clarity to your daily routine by connecting your clothing inventory, outfit planner, laundry status, and wear analytics in one private workspace.
+        </p>
+        <a href="{% url 'register' %}" class="btn btn-outline-primary">Start Organizing Your Wardrobe →</a>
+      </div>
+      <div class="col-lg-7">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="p-4 rounded-lg h-100" style="background:var(--color-bg); border:1px solid var(--color-border-light);">
+              <div class="fw-bold mb-2"><i class="bi bi-shield-lock text-primary me-2"></i>Private &amp; Personal</div>
+              <p class="mb-0" style="font-size:14px; color:var(--color-text-secondary);">Every user has a private wardrobe, outfit gallery, calendar, and analytics secured by authentication.</p>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-4 rounded-lg h-100" style="background:var(--color-bg); border:1px solid var(--color-border-light);">
+              <div class="fw-bold mb-2"><i class="bi bi-palette text-primary me-2"></i>Color &amp; Season Intelligence</div>
+              <p class="mb-0" style="font-size:14px; color:var(--color-text-secondary);">Automatic color detection from garment photos plus smart harmony scoring across outfits.</p>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-4 rounded-lg h-100" style="background:var(--color-bg); border:1px solid var(--color-border-light);">
+              <div class="fw-bold mb-2"><i class="bi bi-graph-up-arrow text-primary me-2"></i>Cost-Per-Wear &amp; Usage</div>
+              <p class="mb-0" style="font-size:14px; color:var(--color-text-secondary);">Track wears, spot forgotten pieces, manage laundry availability, and understand your wardrobe value.</p>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-4 rounded-lg h-100" style="background:var(--color-bg); border:1px solid var(--color-border-light);">
+              <div class="fw-bold mb-2"><i class="bi bi-cpu text-primary me-2"></i>Always-On Rule + AI Engine</div>
+              <p class="mb-0" style="font-size:14px; color:var(--color-text-secondary);">Smart recommendations and the Style Assistant work seamlessly even without external API keys.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Main Features -->
+<section class="features-section" id="features">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div style="font-size:12px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--color-primary); margin-bottom:10px;">Everything You Need</div>
+      <h2 class="font-display fw-bold" style="font-size:36px;">Complete Wardrobe Capabilities</h2>
+      <p style="color:var(--color-text-secondary); max-width:540px; margin:10px auto 0;">From uploading your first shirt to planning an entire month of outfits, every tool works together seamlessly.</p>
+    </div>
+    <div class="row g-4">
+      {% for feature in features %}
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-box">
+          <div class="feature-emoji">{{ feature.0 }}</div>
+          <h3 style="font-size:18px; font-weight:700; margin-bottom:8px;">{{ feature.1 }}</h3>
+          <p style="font-size:14px; color:var(--color-text-secondary); margin:0; line-height:1.6;">{{ feature.2 }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="how-section" id="how-it-works">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div style="font-size:12px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--color-primary); margin-bottom:10px;">Simple Workflow</div>
+      <h2 class="font-display fw-bold" style="font-size:36px;">How OUTFIT Works</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="step-card">
+          <div class="step-number">1</div>
+          <h4 style="font-size:17px; font-weight:700; margin-bottom:8px;">Digitize Your Closet</h4>
+          <p style="font-size:14px; color:var(--color-text-secondary); margin:0;">Upload photos and details for tops, bottoms, dresses, shoes, and accessories with automatic color tagging.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="step-card">
+          <div class="step-number">2</div>
+          <h4 style="font-size:17px; font-weight:700; margin-bottom:8px;">Create &amp; Save Outfits</h4>
+          <p style="font-size:14px; color:var(--color-text-secondary); margin:0;">Combine pieces visually in the Outfit Creator, check color harmony, rate looks, and star your favorites.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="step-card">
+          <div class="step-number">3</div>
+          <h4 style="font-size:17px; font-weight:700; margin-bottom:8px;">Get Smart Suggestions</h4>
+          <p style="font-size:14px; color:var(--color-text-secondary); margin:0;">Filter by occasion, season, weather, or preferred style to discover fresh combinations from available clothes.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="step-card">
+          <div class="step-number">4</div>
+          <h4 style="font-size:17px; font-weight:700; margin-bottom:8px;">Plan &amp; Track Usage</h4>
+          <p style="font-size:14px; color:var(--color-text-secondary); margin:0;">Schedule looks on the Outfit Calendar, log wears, manage laundry, and watch your wardrobe analytics grow.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Highlights Band -->
+<section class="highlight-band">
+  <div class="container">
+    <div class="row g-4 text-center">
+      <div class="col-6 col-md-3">
+        <div class="font-display fw-bold" style="font-size:40px;">10+</div>
+        <div style="font-size:14px; opacity:0.9;">Clothing Categories</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="font-display fw-bold" style="font-size:40px;">Smart</div>
+        <div style="font-size:14px; opacity:0.9;">Color &amp; Season Matching</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="font-display fw-bold" style="font-size:40px;">100%</div>
+        <div style="font-size:14px; opacity:0.9;">Works Offline / No Key Needed</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="font-display fw-bold" style="font-size:40px;">365</div>
+        <div style="font-size:14px; opacity:0.9;">Days of Calendar Planning</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Demo Walkthrough Section (6 Steps) -->
+<section style="padding:80px 0; background:var(--color-surface);" id="demo-walkthrough">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div style="font-size:12px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--color-primary); margin-bottom:10px;">Live Presentation Guide</div>
+      <h2 class="font-display fw-bold" style="font-size:36px;">6-Step Interactive Demo Walkthrough</h2>
+      <p style="color:var(--color-text-secondary); max-width:560px; margin:10px auto 0;">Follow these six stages to experience or demonstrate the complete OUTFIT platform end-to-end.</p>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-6 col-lg-4">
+        <div class="step-card">
+          <div class="step-number">1</div>
+          <h5 class="fw-bold mb-1">Register &amp; Log In</h5>
+          <p class="small text-muted mb-2">Create a private wardrobe account or sign in with username/email and persistent theme preference.</p>
+          <a href="{% url 'register' %}" class="small fw-semibold">Try Registration →</a>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="step-card">
+          <div class="step-number">2</div>
+          <h5 class="fw-bold mb-1">Add Clothing to Wardrobe</h5>
+          <p class="small text-muted mb-2">Upload garment images with automatic color detection, categories, season, occasion, and cost tracking.</p>
+          <a href="{% url 'add_clothing' %}" class="small fw-semibold">Open Digital Closet →</a>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="step-card">
+          <div class="step-number">3</div>
+          <h5 class="fw-bold mb-1">Create an Outfit</h5>
+          <p class="small text-muted mb-2">Mix and match tops, bottoms, shoes, and accessories in the Outfit Studio with live preview and shareable links.</p>
+          <a href="{% url 'create_outfit' %}" class="small fw-semibold">Launch Outfit Studio →</a>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="step-card">
+          <div class="step-number">4</div>
+          <h5 class="fw-bold mb-1">Get Smart Recommendations</h5>
+          <p class="small text-muted mb-2">Filter by occasion, weather/season, color, and formal/casual style—or chat with the AI Fashion Assistant.</p>
+          <a href="{% url 'recommendations' %}" class="small fw-semibold">Explore Smart Picks →</a>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="step-card">
+          <div class="step-number">5</div>
+          <h5 class="fw-bold mb-1">Schedule in Calendar</h5>
+          <p class="small text-muted mb-2">Assign outfits to dates in the interactive FullCalendar planner with upcoming event reminders.</p>
+          <a href="{% url 'outfit_calendar' %}" class="small fw-semibold">Open Outfit Calendar →</a>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="step-card">
+          <div class="step-number">6</div>
+          <h5 class="fw-bold mb-1">View Wardrobe Analytics</h5>
+          <p class="small text-muted mb-2">Inspect utilization percentage, most/least worn items, popular colors, trends, and cost-per-wear ROI.</p>
+          <a href="{% url 'analytics' %}" class="small fw-semibold">View Insights →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Final CTA -->
+<section style="padding:80px 0;">
+  <div class="container">
+    <div class="cta-box">
+      <h2 class="font-display fw-bold mb-3" style="font-size:36px;">Ready to Elevate Your Everyday Style?</h2>
+      <p style="color:var(--color-text-secondary); max-width:520px; margin:0 auto 28px; font-size:16px;">
+        Create your free account in seconds and start organizing your digital wardrobe with OUTFIT.
+      </p>
+      <div class="d-flex justify-content-center flex-wrap gap-3">
+        <a href="{% url 'register' %}" class="btn btn-primary btn-lg">
+          <i class="bi bi-stars"></i> Create Free Account
+        </a>
+        <a href="{% url 'login' %}" class="btn btn-outline-primary btn-lg">
+          Already have an account? Log In
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="landing-footer">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div><strong>OUTFIT</strong> — Smart Wardrobe &amp; Outfit Management System</div>
+    <div class="d-flex flex-wrap gap-3">
+      <a href="{% url 'about' %}" class="text-decoration-none" style="color:var(--color-text-secondary);">About Project</a>
+      <a href="{% url 'contact' %}" class="text-decoration-none" style="color:var(--color-text-secondary);">Contact &amp; Feedback</a>
+      <a href="{% url 'login' %}" class="text-decoration-none" style="color:var(--color-text-secondary);">Login</a>
+      <a href="{% url 'register' %}" class="text-decoration-none" style="color:var(--color-text-secondary);">Register</a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

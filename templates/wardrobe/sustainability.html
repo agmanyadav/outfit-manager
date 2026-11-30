@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Sustainability – OUTFIT{% endblock %}
+{% block breadcrumb_active %}Sustainability{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Wardrobe Sustainability</h1>
+    <p class="page-subtitle">Wardrobe utilization score: <strong>{{ sustainability_score }}%</strong> ({{ worn_items }} of {{ total_items }} items worn).</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><h5 class="card-title mb-0">Unused Items (90+ Days)</h5></div>
+      <div class="card-body">
+        {% if unused %}
+        <div class="d-flex flex-column gap-2">
+          {% for item in unused %}
+          <div class="d-flex justify-content-between align-items-center p-2 rounded" style="background:var(--color-bg);">
+            <a href="{% url 'clothing_detail' item.pk %}" class="fw-semibold">{{ item.name }}</a>
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="item_id" value="{{ item.pk }}">
+              <input type="hidden" name="action" value="mark_donation">
+              <button type="submit" class="btn btn-outline-primary btn-sm">Mark for Donation</button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted small mb-0">Great job! You don't have long-unused items.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><h5 class="card-title mb-0">Donation Queue ({{ for_donation.count }})</h5></div>
+      <div class="card-body">
+        {% if for_donation %}
+        <div class="d-flex flex-column gap-2">
+          {% for item in for_donation %}
+          <div class="d-flex justify-content-between align-items-center p-2 rounded" style="background:var(--color-bg);">
+            <span class="fw-semibold">{{ item.name }}</span>
+            <div class="d-flex gap-1">
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="item_id" value="{{ item.pk }}">
+                <input type="hidden" name="action" value="mark_donated">
+                <button type="submit" class="btn btn-primary btn-sm">Mark Donated</button>
+              </form>
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="item_id" value="{{ item.pk }}">
+                <input type="hidden" name="action" value="unmark_donation">
+                <button type="submit" class="btn btn-secondary btn-sm">Keep</button>
+              </form>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted small mb-0">No items marked for donation.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

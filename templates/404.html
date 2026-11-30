@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Page Not Found – OUTFIT{% endblock %}
+
+{% block app_content %}
+<div class="empty-state py-5">
+  <div class="empty-state-icon">👗</div>
+  <div style="font-size:56px; font-weight:800; color:var(--color-primary); font-family:var(--font-display);">404</div>
+  <div class="empty-state-title">This Look Couldn't Be Found</div>
+  <p class="empty-state-desc">The page you are looking for might have been moved, removed, or never existed in your closet.</p>
+  <div class="d-flex justify-content-center gap-2 flex-wrap">
+    <a href="{% url 'dashboard' %}" class="btn btn-primary"><i class="bi bi-house-door-fill"></i> Back to Dashboard</a>
+    <a href="{% url 'wardrobe' %}" class="btn btn-secondary"><i class="bi bi-grid-3x3-gap-fill"></i> My Wardrobe</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="min-height:100vh; display:flex; align-items:center; justify-content:center;">
+  <div class="card p-5 text-center" style="max-width:520px; width:100%;">
+    <div style="font-size:52px;">👗</div>
+    <div style="font-size:56px; font-weight:800; color:var(--color-primary); font-family:var(--font-display);">404</div>
+    <h2 class="font-display fw-bold">Page Not Found</h2>
+    <p class="text-muted mb-4">We couldn't find the page you requested.</p>
+    <div class="d-flex justify-content-center gap-2 flex-wrap">
+      <a href="{% url 'landing' %}" class="btn btn-primary">Go to Home</a>
+      <a href="{% url 'login' %}" class="btn btn-secondary">Log In</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

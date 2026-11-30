@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ plan.destination }} Packing List – OUTFIT{% endblock %}
+{% block breadcrumb_active %}{{ plan.destination }}{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ plan.destination }}</h1>
+    <p class="page-subtitle">{{ plan.start_date|date:"M d" }} – {{ plan.end_date|date:"M d, Y" }} • {{ packed_count }}/{{ total_count }} packed ({{ progress }}%)</p>
+  </div>
+  <a href="{% url 'travel_planner' %}" class="btn btn-secondary btn-sm">← All Trips</a>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="progress-outfit mb-3">
+      <div class="progress-fill" style="width:{{ progress }}%;"></div>
+    </div>
+    <form method="post" class="d-flex gap-2 flex-wrap">
+      {% csrf_token %}
+      <input type="text" name="new_item" class="form-control flex-fill" placeholder="Add custom packing item..." required>
+      <div class="form-check align-self-center mx-2">
+        <input class="form-check-input" type="checkbox" name="is_essential" id="isEssential">
+        <label class="form-check-label small" for="isEssential">Essential</label>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Add Item</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <div class="d-flex flex-column gap-2">
+      {% for pi in packing_items %}
+      <div class="d-flex justify-content-between align-items-center p-2 rounded" style="background:var(--color-bg);">
+        <div class="d-flex align-items-center gap-2">
+          <form method="post" class="d-inline">
+            {% csrf_token %}
+            <input type="hidden" name="item_id" value="{{ pi.pk }}">
+            <input type="hidden" name="action" value="toggle_packed">
+            <button type="submit" class="btn btn-sm {% if pi.is_packed %}btn-primary{% else %}btn-secondary{% endif %}">
+              <i class="bi {% if pi.is_packed %}bi-check-square-fill{% else %}bi-square{% endif %}"></i>
+            </button>
+          </form>
+          <span class="{% if pi.is_packed %}text-decoration-line-through text-muted{% else %}fw-semibold{% endif %}">{{ pi.item_name }}</span>
+          {% if pi.is_essential %}<span class="badge bg-warning text-dark">Essential</span>{% endif %}
+        </div>
+        <form method="post" class="d-inline">
+          {% csrf_token %}
+          <input type="hidden" name="item_id" value="{{ pi.pk }}">
+          <input type="hidden" name="action" value="delete">
+          <button type="submit" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></button>
+        </form>
+      </div>
+      {% empty %}
+      <p class="text-muted small mb-0">No packing items yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

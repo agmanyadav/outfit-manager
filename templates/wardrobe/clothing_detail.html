@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ item.name }} – OUTFIT{% endblock %}
+{% block breadcrumb_active %}{{ item.name }}{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ item.name }}</h1>
+    <p class="page-subtitle">{{ item.category.name|default:"Clothing Item" }}{% if item.brand %} • {{ item.brand }}{% endif %}</p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{% url 'toggle_favorite_clothing' item.pk %}" class="btn btn-secondary btn-sm">
+      <i class="bi {% if item.is_favorite %}bi-heart-fill text-danger{% else %}bi-heart{% endif %}"></i>
+      {% if item.is_favorite %}Favorited{% else %}Add to Favorites{% endif %}
+    </a>
+    <a href="{% url 'edit_clothing' item.pk %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil"></i> Edit</a>
+    <a href="{% url 'delete_clothing' item.pk %}" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i> Delete</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card">
+      <img src="{{ item.get_image_url }}" alt="{{ item.name }}" class="w-100" style="max-height:420px; object-fit:cover;"
+           onerror="this.src='/static/images/no_image.png'">
+      <div class="card-body">
+        <form method="post" action="{% url 'mark_worn' item.pk %}" class="d-flex gap-2">
+          {% csrf_token %}
+          <input type="text" name="occasion" class="form-control form-control-sm" placeholder="Occasion note (optional)">
+          <button type="submit" class="btn btn-primary btn-sm flex-shrink-0"><i class="bi bi-check2-circle"></i> Wore Today</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card mb-4">
+      <div class="card-header">
+        <h5 class="card-title mb-0">Item Details</h5>
+        <span class="badge-status status-{{ item.status }}">{{ item.get_status_display }}</span>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-6 col-sm-4">
+            <div class="text-muted small">Color</div>
+            <div class="fw-semibold">
+              {% if item.color_hex %}<span class="color-swatch" style="background:{{ item.color_hex }};"></span>{% endif %}
+              {{ item.color|default:"Not specified"|title }}
+            </div>
+          </div>
+          <div class="col-6 col-sm-4">
+            <div class="text-muted small">Season</div>
+            <div class="fw-semibold">{{ item.get_season_display }}</div>
+          </div>
+          <div class="col-6 col-sm-4">
+            <div class="text-muted small">Occasion</div>
+            <div class="fw-semibold">{{ item.get_occasion_display }}</div>
+          </div>
+          <div class="col-6 col-sm-4">
+            <div class="text-muted small">Pattern</div>
+            <div class="fw-semibold">{{ item.get_pattern_display }}</div>
+          </div>
+          <div class="col-6 col-sm-4">
+            <div class="text-muted small">Style</div>
+            <div class="fw-semibold">{{ item.get_style_tag_display }}</div>
+          </div>
+          <div class="col-6 col-sm-4">
+            <div class="text-muted small">Size</div>
+            <div class="fw-semibold">{{ item.custom_size|default:item.size|default:"-" }}</div>
+          </div>
+          <div class="col-6 col-sm-4">
+            <div class="text-muted small">Condition</div>
+            <div class="fw-semibold">{{ item.get_condition_display }}</div>
+          </div>
+          <div class="col-6 col-sm-4">
+            <div class="text-muted small">Times Worn</div>
+            <div class="fw-semibold">{{ item.times_worn }}</div>
+          </div>
+          <div class="col-6 col-sm-4">
+            <div class="text-muted small">Purchase Price</div>
+            <div class="fw-semibold">{% if item.purchase_price %}{{ user.profile.currency }} {{ item.purchase_price }}{% else %}-{% endif %}</div>
+          </div>
+          <div class="col-6 col-sm-4">
+            <div class="text-muted small">Cost Per Wear</div>
+            <div class="fw-semibold">{% if item.cost_per_wear %}{{ user.profile.currency }} {{ item.cost_per_wear }}{% else %}-{% endif %}</div>
+          </div>
+          <div class="col-6 col-sm-4">
+            <div class="text-muted small">Purchase Date</div>
+            <div class="fw-semibold">{{ item.purchase_date|date:"M d, Y"|default:"-" }}</div>
+          </div>
+        </div>
+        {% if item.description %}
+        <hr class="divider">
+        <div class="text-muted small">Description</div>
+        <p class="mb-0 mt-1">{{ item.description }}</p>
+        {% endif %}
+        {% if complementary %}
+        <hr class="divider">
+        <div class="text-muted small mb-2">Matching Complementary Colors</div>
+        <div class="d-flex flex-wrap gap-2">
+          {% for col in complementary %}
+          <span class="filter-chip">{{ col|title }}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="card h-100">
+          <div class="card-header"><h6 class="card-title mb-0">Appears In Outfits</h6></div>
+          <div class="card-body">
+            {% if outfits_with_item %}
+            <div class="d-flex flex-column gap-2">
+              {% for outfit in outfits_with_item %}
+              <a href="{% url 'outfit_detail' outfit.pk %}" class="fw-semibold">{{ outfit.name }} →</a>
+              {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted small mb-0">Not part of any saved outfit yet.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100">
+          <div class="card-header"><h6 class="card-title mb-0">Recent Wear History</h6></div>
+          <div class="card-body">
+            {% if wear_history %}
+            <div class="d-flex flex-column gap-2 small">
+              {% for w in wear_history %}
+              <div class="d-flex justify-content-between">
+                <span>{{ w.worn_date|date:"M d, Y" }}</span>
+                <span class="text-muted">{{ w.occasion|default:"Logged" }}</span>
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted small mb-0">No wear history recorded yet.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

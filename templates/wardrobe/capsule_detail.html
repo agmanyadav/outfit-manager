@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ capsule.name }} – OUTFIT{% endblock %}
+{% block breadcrumb_active %}{{ capsule.name }}{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ capsule.name }}</h1>
+    <p class="page-subtitle">{{ capsule.get_occasion_display }} • {{ items.count }} pieces • ~{{ combinations }} potential combinations</p>
+  </div>
+  <a href="{% url 'capsule_wardrobe' %}" class="btn btn-secondary btn-sm">← Back to Capsules</a>
+</div>
+
+<div class="row g-3">
+  {% for item in items %}
+  <div class="col-6 col-md-4 col-lg-3">
+    <a href="{% url 'clothing_detail' item.pk %}" class="text-decoration-none">
+      <div class="clothing-card h-100">
+        <div class="clothing-card-image">
+          <img src="{{ item.get_image_url }}" alt="{{ item.name }}" onerror="this.src='/static/images/no_image.png'">
+        </div>
+        <div class="clothing-card-body">
+          <div class="clothing-card-title">{{ item.name }}</div>
+          <div class="clothing-card-meta">{{ item.category.name|default:"Item" }}</div>
+        </div>
+      </div>
+    </a>
+  </div>
+  {% empty %}
+  <div class="col-12"><p class="text-muted">No items in this capsule.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

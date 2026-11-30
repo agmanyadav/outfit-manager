@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ outfit.name }} – Shared Lookbook | OUTFIT{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width:960px;">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <a href="{% url 'landing' %}" class="text-decoration-none font-display fw-bold fs-4" style="color:var(--color-text);">
+      👗 OUTFIT <span class="small fw-normal text-muted">Shared Lookbook</span>
+    </a>
+    <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Build Your Wardrobe →</a>
+  </div>
+
+  <div class="card p-4 p-md-5">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+      <div>
+        <span class="badge rounded-pill mb-2" style="background:var(--color-primary-pale); color:var(--color-primary-dark);">
+          {{ outfit.get_occasion_display }} • {{ outfit.get_season_display }}
+        </span>
+        <h1 class="font-display fw-bold mb-1">{{ outfit.name }}</h1>
+        <p class="text-muted mb-0">Styled by {{ outfit.user.first_name|default:outfit.user.username }} • {{ outfit.compatibility_score }}% Color Harmony</p>
+      </div>
+      {% if outfit.rating %}
+      <div class="star-rating">★ {{ outfit.rating }}/5</div>
+      {% endif %}
+    </div>
+
+    {% if outfit.description %}
+    <p class="mb-4" style="color:var(--color-text-secondary);">{{ outfit.description }}</p>
+    {% endif %}
+
+    <div class="row g-3">
+      {% for oi in outfit_items %}
+      <div class="col-6 col-md-4">
+        <div class="clothing-card h-100" style="cursor:default;">
+          <div class="clothing-card-image">
+            <img src="{{ oi.clothing_item.get_image_url }}" alt="{{ oi.clothing_item.name }}" onerror="this.src='/static/images/no_image.png'">
+          </div>
+          <div class="clothing-card-body">
+            <div class="clothing-card-title">{{ oi.clothing_item.name }}</div>
+            <div class="clothing-card-meta">
+              <span>{{ oi.clothing_item.category.name|default:"Piece" }}</span>
+              {% if oi.clothing_item.color %}<span>• {{ oi.clothing_item.color|title }}</span>{% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

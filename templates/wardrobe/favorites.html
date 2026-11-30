@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Favorites – OUTFIT{% endblock %}
+{% block breadcrumb_active %}Favorites{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Favorites</h1>
+    <p class="page-subtitle">Your most-loved outfits and go-to clothing pieces.</p>
+  </div>
+</div>
+
+<!-- Favorite Outfits -->
+<h4 class="font-display fw-bold mb-3">Favorite Outfits ({{ fav_outfits.count }})</h4>
+{% if fav_outfits %}
+<div class="row g-3 mb-5">
+  {% for outfit in fav_outfits %}
+  <div class="col-md-6 col-lg-4">
+    <div class="outfit-card h-100">
+      <a href="{% url 'outfit_detail' outfit.pk %}">
+        <img src="{{ outfit.get_cover_image_url }}" alt="{{ outfit.name }}" style="width:100%; height:170px; object-fit:cover;" onerror="this.src='/static/images/no_outfit.png'">
+      </a>
+      <div class="p-3 d-flex justify-content-between align-items-center">
+        <div>
+          <a href="{% url 'outfit_detail' outfit.pk %}" class="fw-bold text-decoration-none" style="color:var(--color-text);">{{ outfit.name }}</a>
+          <div class="text-muted small">{{ outfit.get_occasion_display }}</div>
+        </div>
+        <a href="{% url 'toggle_favorite_outfit' outfit.pk %}" class="btn btn-secondary btn-sm" title="Remove from Favorites">
+          <i class="bi bi-heart-fill text-danger"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card mb-5">
+  <div class="card-body text-center py-4 text-muted">
+    No favorite outfits yet. Open any outfit and tap the heart icon to save it here.
+  </div>
+</div>
+{% endif %}
+
+<!-- Favorite Clothing Items -->
+<h4 class="font-display fw-bold mb-3">Favorite Clothing Items ({{ fav_clothes.count }})</h4>
+{% if fav_clothes %}
+<div class="row g-3">
+  {% for item in fav_clothes %}
+  <div class="col-6 col-md-4 col-lg-3">
+    <div class="clothing-card h-100">
+      <div class="clothing-card-image">
+        <a href="{% url 'clothing_detail' item.pk %}">
+          <img src="{{ item.get_image_url }}" alt="{{ item.name }}" onerror="this.src='/static/images/no_image.png'">
+        </a>
+        <a href="{% url 'toggle_favorite_clothing' item.pk %}" class="clothing-card-fav active" title="Remove from Favorites">
+          <i class="bi bi-heart-fill"></i>
+        </a>
+      </div>
+      <div class="clothing-card-body">
+        <a href="{% url 'clothing_detail' item.pk %}" class="text-decoration-none">
+          <div class="clothing-card-title">{{ item.name }}</div>
+        </a>
+        <div class="clothing-card-meta">
+          <span>{{ item.category.name|default:"Item" }}</span>
+          {% if item.color %}<span>• {{ item.color|title }}</span>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body text-center py-4 text-muted">
+    No favorite clothing items yet. Browse your wardrobe and star your favorite pieces!
+  </div>
+</div>
+{% endif %}
+{% endblock %}

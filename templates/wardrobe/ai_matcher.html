@@ -1,0 +1,637 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Outfit Matcher – OUTFIT{% endblock %}
+{% block breadcrumb_active %}AI Outfit Matcher{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">AI Outfit Matcher</h1>
+    <p class="page-subtitle">Upload photos of your real clothes, inspect AI/visual classification, and discover high-scoring outfit matches.</p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{% url 'wardrobe' %}" class="btn btn-secondary btn-sm"><i class="bi bi-grid-3x3-gap-fill"></i> My Wardrobe ({{ total_user_items }})</a>
+    <a href="{% url 'my_outfits' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-stars"></i> Saved Outfits</a>
+  </div>
+</div>
+
+<!-- 1. Drag & Drop Multi-Image Clothing Upload + AI Analysis -->
+<div class="card mb-4">
+  <div class="card-header">
+    <h5 class="card-title mb-0"><i class="bi bi-cloud-arrow-up-fill text-primary me-1"></i> Upload &amp; Analyze Clothing Photographs</h5>
+    <span class="small text-muted">JPG, JPEG, PNG, WEBP • Auto-extracts colors, pattern, category &amp; style</span>
+  </div>
+  <div class="card-body">
+    <form method="post" action="{% url 'matcher_upload_images' %}" enctype="multipart/form-data" id="matcherUploadForm">
+      {% csrf_token %}
+      <div class="dropzone-matcher" id="matcherDropzone">
+        <div style="font-size:34px;" class="mb-2">📸</div>
+        <div class="fw-bold mb-1">Drag &amp; drop multiple clothing photos here, or click to browse</div>
+        <div class="small text-muted mb-3">Upload shirts, t-shirts, jeans, trousers, dresses, shoes, or accessories</div>
+        <input type="file" name="images" id="matcherFileInput" class="form-control mx-auto" style="max-width:380px;"
+               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple required>
+        <div class="multi-preview-grid" id="matcherMultiPreview"></div>
+      </div>
+
+      <div class="row g-3 mt-2 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label" for="uploadCat">Category (Optional override)</label>
+          <select name="category" id="uploadCat" class="form-select">
+            <option value="">Auto-detect from photo/name</option>
+            {% for cat in categories %}
+            <option value="{{ cat.pk }}">{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="uploadSubcat">Subcategory (Optional)</label>
+          <select name="subcategory" id="uploadSubcat" class="form-select">
+            <option value="">Auto-detect</option>
+            {% for sub in subcategories %}
+            <option value="{{ sub.pk }}">{{ sub.category.name }} &gt; {{ sub.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label" for="uploadOcc">Default Occasion</label>
+          <select name="occasion" id="uploadOcc" class="form-select">
+            {% for val, label in occasion_choices %}
+            <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label" for="uploadStyle">Default Style</label>
+          <select name="style_tag" id="uploadStyle" class="form-select">
+            <option value="">Auto-detect</option>
+            {% for val, label in style_choices %}
+            <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-primary w-100 justify-content-center">
+            <i class="bi bi-stars"></i> Upload &amp; Analyze
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 2. Smart Outfit Matching Controls -->
+<div class="card mb-4">
+  <div class="card-header">
+    <h5 class="card-title mb-0"><i class="bi bi-sliders text-primary me-1"></i> Smart Outfit Matching Filter</h5>
+    <span class="small text-muted">Select your anchor pieces, occasion &amp; style</span>
+  </div>
+  <div class="card-body">
+    <form method="get" class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label" for="matchTop">Select Shirt / Top</label>
+        <select name="top" id="matchTop" class="form-select">
+          <option value="">Any Available Top</option>
+          {% for item in buckets.tops %}
+          <option value="{{ item.pk }}" {% if selected_top == item.pk|stringformat:"s" %}selected{% endif %}>
+            {{ item.name }}{% if item.color %} ({{ item.color|title }}){% endif %}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="matchBottom">Matching Pants / Jeans / Trousers</label>
+        <select name="bottom" id="matchBottom" class="form-select">
+          <option value="">Auto-Match Best Bottom</option>
+          {% for item in buckets.bottoms %}
+          <option value="{{ item.pk }}" {% if selected_bottom == item.pk|stringformat:"s" %}selected{% endif %}>
+            {{ item.name }}{% if item.color %} ({{ item.color|title }}){% endif %}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label" for="matchShoes">Matching Shoes</label>
+        <select name="shoes" id="matchShoes" class="form-select">
+          <option value="">Auto-Match Shoes</option>
+          {% for item in buckets.shoes %}
+          <option value="{{ item.pk }}" {% if selected_shoe == item.pk|stringformat:"s" %}selected{% endif %}>
+            {{ item.name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label" for="matchOccasion">Occasion</label>
+        <select name="occasion" id="matchOccasion" class="form-select">
+          <option value="">Any Occasion</option>
+          {% for val, label in occasion_choices %}
+          <option value="{{ val }}" {% if occasion == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label" for="matchStyle">Preferred Style</label>
+        <select name="style" id="matchStyle" class="form-select">
+          <option value="">Any Style</option>
+          {% for val, label in style_choices %}
+          <option value="{{ val }}" {% if preferred_style == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      {% if buckets.accessories %}
+      <div class="col-12">
+        <div class="small fw-semibold text-muted mb-1">Optional Accessories:</div>
+        <div class="d-flex flex-wrap gap-2">
+          {% for acc in buckets.accessories %}
+          <label class="filter-chip mb-0">
+            <input type="checkbox" name="accessories" value="{{ acc.pk }}" class="form-check-input me-1"
+                   {% if acc.pk|stringformat:"s" in selected_accessories %}checked{% endif %}>
+            {{ acc.name }}
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="col-12 d-flex gap-2">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-magic"></i> Find Best Outfit Matches</button>
+        <a href="{% url 'ai_outfit_matcher' %}" class="btn btn-secondary">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 3. Outfit Recommendation Results (Best + Alternatives) -->
+{% if best_match %}
+<div class="card mb-4" style="border:2px solid var(--color-primary-light);">
+  <div class="card-header">
+    <div>
+      <span class="badge bg-success me-2">Best Match</span>
+      <span class="font-display fw-bold fs-5">Top AI Recommended Outfit</span>
+    </div>
+    <span class="badge rounded-pill fs-6" style="background:var(--color-primary); color:#fff; padding:8px 16px;">
+      {{ best_match.score }} / 100
+    </span>
+  </div>
+  <div class="card-body">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <div class="row g-3">
+          {% for item in best_match.items %}
+          <div class="col-6 col-sm-3">
+            <div class="clothing-card h-100">
+              <div class="clothing-card-image">
+                <a href="{% url 'clothing_detail' item.pk %}">
+                  <img src="{{ item.get_image_url }}" alt="{{ item.name }}" onerror="this.src='/static/images/no_image.png'">
+                </a>
+              </div>
+              <div class="clothing-card-body p-2">
+                <div class="clothing-card-title" style="font-size:12px;">{{ item.name }}</div>
+                <div class="text-muted" style="font-size:11px;">
+                  {{ item.category.name|default:"Piece" }} • {{ item.color|default:"-"|title }}
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="p-3 rounded mb-3" style="background:var(--color-bg);">
+          <div class="fw-bold mb-2">Score Breakdown ({{ best_match.score }}/100)</div>
+          <div class="row g-2 small mb-3">
+            <div class="col-6">Color Harmony: <strong>{{ best_match.breakdown.color }}/35</strong></div>
+            <div class="col-6">Pattern Balance: <strong>{{ best_match.breakdown.pattern }}/20</strong></div>
+            <div class="col-6">Category Fit: <strong>{{ best_match.breakdown.category }}/20</strong></div>
+            <div class="col-6">Occasion &amp; Style: <strong>{{ best_match.breakdown.occasion_style }}/25</strong></div>
+          </div>
+          <div class="fw-semibold small text-primary mb-1">Why These Items Match:</div>
+          {% for exp in best_match.explanations %}
+          <div class="small text-muted">• {{ exp }}</div>
+          {% endfor %}
+        </div>
+
+        <form method="post" action="{% url 'matcher_save_outfit' %}" class="d-flex gap-2 flex-wrap">
+          {% csrf_token %}
+          <input type="hidden" name="name" value="AI Best Match ({{ best_match.occasion|title }})">
+          <input type="hidden" name="occasion" value="{{ best_match.occasion }}">
+          <input type="hidden" name="style" value="{{ best_match.style }}">
+          {% for item in best_match.items %}
+          <input type="hidden" name="item_ids" value="{{ item.pk }}">
+          {% endfor %}
+          <button type="submit" name="action" value="save" class="btn btn-primary btn-sm flex-fill justify-content-center">
+            <i class="bi bi-bookmark-plus"></i> Save Outfit
+          </button>
+          <button type="submit" name="action" value="favorite" class="btn btn-outline-primary btn-sm flex-fill justify-content-center">
+            <i class="bi bi-heart-fill text-danger"></i> Add to Favorites
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if alternatives %}
+<h4 class="font-display fw-bold mb-3">Alternative Outfit Combinations</h4>
+<div class="row g-3 mb-5">
+  {% for alt in alternatives %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100 d-flex flex-column">
+      <div class="card-header">
+        <span class="fw-bold">Option #{{ forloop.counter|add:1 }}</span>
+        <span class="badge rounded-pill" style="background:var(--color-primary-pale); color:var(--color-primary-dark);">{{ alt.score }}/100</span>
+      </div>
+      <div class="card-body d-flex flex-column">
+        <div class="row g-2 mb-3">
+          {% for item in alt.items|slice:":4" %}
+          <div class="col-4">
+            <img src="{{ item.get_image_url }}" alt="{{ item.name }}" class="w-100 rounded" style="aspect-ratio:1/1; object-fit:cover;" onerror="this.src='/static/images/no_image.png'">
+            <div class="small text-truncate mt-1">{{ item.name }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="small text-muted mb-3">
+          {% for exp in alt.explanations|slice:":2" %}
+          <div>• {{ exp }}</div>
+          {% endfor %}
+        </div>
+        <form method="post" action="{% url 'matcher_save_outfit' %}" class="mt-auto d-flex gap-2">
+          {% csrf_token %}
+          <input type="hidden" name="name" value="AI Outfit Option #{{ forloop.counter|add:1 }}">
+          <input type="hidden" name="occasion" value="{{ alt.occasion }}">
+          <input type="hidden" name="style" value="{{ alt.style }}">
+          {% for item in alt.items %}
+          <input type="hidden" name="item_ids" value="{{ item.pk }}">
+          {% endfor %}
+          <button type="submit" name="action" value="save" class="btn btn-primary btn-sm flex-fill justify-content-center">Save</button>
+          <button type="submit" name="action" value="favorite" class="btn btn-secondary btn-sm" title="Save & Favorite"><i class="bi bi-heart-fill text-danger"></i></button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="card mb-4">
+  <div class="empty-state py-4">
+    <div class="empty-state-icon">👗</div>
+    <div class="empty-state-title">Upload Clothes to Generate AI Outfit Matches</div>
+    <p class="empty-state-desc">Upload at least one Shirt/Top and one Pair of Jeans/Trousers (both marked Available) using the uploader above.</p>
+  </div>
+</div>
+{% endif %}
+
+<!-- 4. Interactive Visual Outfit Builder -->
+<div class="card mb-5">
+  <div class="card-header">
+    <div>
+      <h5 class="card-title mb-0"><i class="bi bi-easel-fill text-primary me-1"></i> Visual Outfit Builder</h5>
+      <span class="small text-muted">Swap individual shirts, trousers, shoes &amp; accessories to preview and score live</span>
+    </div>
+    <span class="badge rounded-pill fs-6" id="builderScoreBadge" style="background:var(--color-primary-pale); color:var(--color-primary-dark);">Score: --/100</span>
+  </div>
+  <div class="card-body">
+    <form method="post" action="{% url 'matcher_save_outfit' %}" id="visualBuilderForm">
+      {% csrf_token %}
+      <div class="row g-3 mb-3">
+        <div class="col-md-3">
+          <label class="form-label" for="builderTop">Shirt / Top</label>
+          <select id="builderTop" class="form-select builder-slot-select" data-slot="top">
+            <option value="">-- Select Top --</option>
+            {% for item in buckets.tops %}
+            <option value="{{ item.pk }}" data-img="{{ item.get_image_url }}" data-name="{{ item.name }}" data-meta="{{ item.color|title }} • {{ item.get_pattern_display }}">{{ item.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="builderBottom">Trousers / Jeans</label>
+          <select id="builderBottom" class="form-select builder-slot-select" data-slot="bottom">
+            <option value="">-- Select Bottom --</option>
+            {% for item in buckets.bottoms %}
+            <option value="{{ item.pk }}" data-img="{{ item.get_image_url }}" data-name="{{ item.name }}" data-meta="{{ item.color|title }} • {{ item.get_pattern_display }}">{{ item.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="builderShoes">Shoes</label>
+          <select id="builderShoes" class="form-select builder-slot-select" data-slot="shoes">
+            <option value="">-- Select Shoes --</option>
+            {% for item in buckets.shoes %}
+            <option value="{{ item.pk }}" data-img="{{ item.get_image_url }}" data-name="{{ item.name }}" data-meta="{{ item.color|title }}">{{ item.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="builderAcc">Accessory</label>
+          <select id="builderAcc" class="form-select builder-slot-select" data-slot="accessory">
+            <option value="">-- Select Accessory --</option>
+            {% for item in buckets.accessories %}
+            <option value="{{ item.pk }}" data-img="{{ item.get_image_url }}" data-name="{{ item.name }}" data-meta="{{ item.color|title }}">{{ item.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="builder-stage mb-3" id="builderPreviewStage">
+        <div class="builder-slot-card" id="slotCard-top"><img src="/static/images/no_image.png" alt="Top"><div class="small fw-semibold">Shirt / Top</div><div class="text-muted" style="font-size:11px;">Not selected</div></div>
+        <div class="builder-slot-card" id="slotCard-bottom"><img src="/static/images/no_image.png" alt="Bottom"><div class="small fw-semibold">Trousers / Jeans</div><div class="text-muted" style="font-size:11px;">Not selected</div></div>
+        <div class="builder-slot-card" id="slotCard-shoes"><img src="/static/images/no_image.png" alt="Shoes"><div class="small fw-semibold">Shoes</div><div class="text-muted" style="font-size:11px;">Not selected</div></div>
+        <div class="builder-slot-card" id="slotCard-accessory"><img src="/static/images/no_image.png" alt="Accessory"><div class="small fw-semibold">Accessory</div><div class="text-muted" style="font-size:11px;">Not selected</div></div>
+      </div>
+
+      <div class="p-3 rounded mb-3 small" id="builderExplanationBox" style="background:var(--color-bg);">
+        Select items above to preview them together and compute a live compatibility breakdown.
+      </div>
+
+      <div id="builderHiddenInputs"></div>
+      <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label" for="builderOutfitName">Outfit Name</label>
+          <input type="text" name="name" id="builderOutfitName" class="form-control" placeholder="e.g., Custom AI Styled Look" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="builderOccasion">Occasion</label>
+          <select name="occasion" id="builderOccasion" class="form-select">
+            {% for val, label in occasion_choices %}
+            <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="builderStyle">Style</label>
+          <select name="style" id="builderStyle" class="form-select">
+            {% for val, label in style_choices %}
+            <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+          <button type="submit" name="action" value="save" class="btn btn-primary btn-sm flex-fill justify-content-center">Save</button>
+          <button type="submit" name="action" value="favorite" class="btn btn-outline-primary btn-sm" title="Save & Favorite"><i class="bi bi-heart-fill text-danger"></i></button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 5. Uploaded Wardrobe Gallery & Manual Classification Editor -->
+<div class="card">
+  <div class="card-header flex-wrap gap-2">
+    <h5 class="card-title mb-0">Your Uploaded Clothes &amp; AI Classifications</h5>
+    <div class="d-flex flex-wrap gap-1">
+      <a href="{% url 'ai_outfit_matcher' %}" class="filter-chip {% if not category_tab %}active{% endif %}">All</a>
+      {% for cat in categories %}
+      <a href="?cat={{ cat.slug|urlencode }}" class="filter-chip {% if category_tab == cat.slug %}active{% endif %}">{{ cat.name }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card-body">
+    {% if gallery_items %}
+    <div class="row g-3">
+      {% for item in gallery_items %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="clothing-card h-100">
+          <div class="clothing-card-image">
+            <a href="{% url 'clothing_detail' item.pk %}">
+              <img src="{{ item.get_image_url }}" alt="{{ item.name }}" onerror="this.src='/static/images/no_image.png'">
+            </a>
+            <span class="clothing-card-badge badge-status status-{{ item.status }}">{{ item.get_status_display }}</span>
+          </div>
+          <div class="clothing-card-body">
+            <div class="clothing-card-title">{{ item.name }}</div>
+            <div class="small text-muted mb-2">
+              {{ item.category.name|default:"Uncategorized" }}{% if item.subcategory %} &gt; {{ item.subcategory.name }}{% endif %}
+            </div>
+            <div class="d-flex flex-wrap gap-1 mb-2" style="font-size:11px;">
+              {% if item.color %}<span class="badge bg-light text-dark border">{{ item.color|title }}</span>{% endif %}
+              <span class="badge bg-light text-dark border">{{ item.get_pattern_display }}</span>
+              <span class="badge bg-light text-dark border">{{ item.get_style_tag_display }}</span>
+            </div>
+            {% if item.ai_analysis_notes %}
+            <p class="text-muted mb-2" style="font-size:11px;">{{ item.ai_analysis_notes|truncatewords:14 }}</p>
+            {% endif %}
+            <div class="d-flex gap-1">
+              <button type="button" class="btn btn-outline-primary btn-sm flex-fill justify-content-center"
+                      data-bs-toggle="modal" data-bs-target="#editClassModal-{{ item.pk }}">
+                <i class="bi bi-pencil"></i> Edit AI Tags
+              </button>
+              <form method="post" action="{% url 'matcher_edit_classification' item.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="reanalyze">
+                <button type="submit" class="btn btn-secondary btn-sm" title="Re-analyze"><i class="bi bi-arrow-repeat"></i></button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inline Edit Classification Modal -->
+      <div class="modal fade" id="editClassModal-{{ item.pk }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+          <div class="modal-content" style="background:var(--color-surface); color:var(--color-text);">
+            <form method="post" action="{% url 'matcher_edit_classification' item.pk %}">
+              {% csrf_token %}
+              <div class="modal-header">
+                <h5 class="modal-title font-display fw-bold">Edit Classification: {{ item.name }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body">
+                <div class="row g-2">
+                  <div class="col-12">
+                    <label class="form-label">Name</label>
+                    <input type="text" name="name" value="{{ item.name }}" class="form-control" required>
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label">Category</label>
+                    <select name="category" class="form-select">
+                      {% for cat in categories %}
+                      <option value="{{ cat.pk }}" {% if item.category_id == cat.pk %}selected{% endif %}>{{ cat.name }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label">Subcategory</label>
+                    <select name="subcategory" class="form-select">
+                      <option value="">None</option>
+                      {% for sub in subcategories %}
+                      <option value="{{ sub.pk }}" {% if item.subcategory_id == sub.pk %}selected{% endif %}>{{ sub.category.name }} &gt; {{ sub.name }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label">Primary Color</label>
+                    <input type="text" name="color" value="{{ item.color }}" class="form-control">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label">Secondary Color</label>
+                    <input type="text" name="secondary_color" value="{{ item.secondary_color }}" class="form-control">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label">Pattern</label>
+                    <select name="pattern" class="form-select">
+                      {% for val, label in pattern_choices %}
+                      <option value="{{ val }}" {% if item.pattern == val %}selected{% endif %}>{{ label }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label">Style</label>
+                    <select name="style_tag" class="form-select">
+                      {% for val, label in style_choices %}
+                      <option value="{{ val }}" {% if item.style_tag == val %}selected{% endif %}>{{ label }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="col-4">
+                    <label class="form-label">Season</label>
+                    <select name="season" class="form-select">
+                      {% for val, label in season_choices %}
+                      <option value="{{ val }}" {% if item.season == val %}selected{% endif %}>{{ label }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="col-4">
+                    <label class="form-label">Occasion</label>
+                    <select name="occasion" class="form-select">
+                      {% for val, label in occasion_choices %}
+                      <option value="{{ val }}" {% if item.occasion == val %}selected{% endif %}>{{ label }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="col-4">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select">
+                      {% for val, label in status_choices %}
+                      <option value="{{ val }}" {% if item.status == val %}selected{% endif %}>{{ label }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary btn-sm">Save Classification</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-muted small mb-0">No items uploaded in this category yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // Multi-image drag & drop + preview
+  const dropzone = document.getElementById('matcherDropzone');
+  const fileInput = document.getElementById('matcherFileInput');
+  const previewGrid = document.getElementById('matcherMultiPreview');
+
+  function renderMultiPreviews(files) {
+    if (!previewGrid) return;
+    previewGrid.innerHTML = '';
+    Array.from(files).forEach(file => {
+      if (!file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const div = document.createElement('div');
+        div.className = 'multi-preview-thumb';
+        div.innerHTML = `<img src="${e.target.result}" alt="Preview"><div class="p-1 text-truncate" style="font-size:10px;">${escapeHTML(file.name)}</div>`;
+        previewGrid.appendChild(div);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  if (fileInput) {
+    fileInput.addEventListener('change', () => renderMultiPreviews(fileInput.files));
+  }
+  if (dropzone && fileInput) {
+    ['dragenter', 'dragover'].forEach(ev => {
+      dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    });
+    ['dragleave', 'drop'].forEach(ev => {
+      dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.remove('dragover'); });
+    });
+    dropzone.addEventListener('drop', e => {
+      if (e.dataTransfer.files && e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+        renderMultiPreviews(e.dataTransfer.files);
+      }
+    });
+  }
+
+  // Visual Outfit Builder live preview & live score API
+  const slotSelects = document.querySelectorAll('.builder-slot-select');
+  const hiddenContainer = document.getElementById('builderHiddenInputs');
+  const scoreBadge = document.getElementById('builderScoreBadge');
+  const explainBox = document.getElementById('builderExplanationBox');
+  const builderOcc = document.getElementById('builderOccasion');
+  const builderStyle = document.getElementById('builderStyle');
+
+  function updateBuilder() {
+    if (!hiddenContainer) return;
+    hiddenContainer.innerHTML = '';
+    const itemIds = [];
+
+    slotSelects.forEach(sel => {
+      const slot = sel.dataset.slot;
+      const card = document.getElementById(`slotCard-${slot}`);
+      const opt = sel.options[sel.selectedIndex];
+      if (sel.value && opt) {
+        itemIds.push(sel.value);
+        const hidden = document.createElement('input');
+        hidden.type = 'hidden';
+        hidden.name = 'item_ids';
+        hidden.value = sel.value;
+        hiddenContainer.appendChild(hidden);
+        if (card) {
+          card.innerHTML = `<img src="${opt.dataset.img}" alt="${escapeHTML(opt.dataset.name)}" onerror="this.src='/static/images/no_image.png'"><div class="small fw-semibold text-truncate">${escapeHTML(opt.dataset.name)}</div><div class="text-muted" style="font-size:11px;">${escapeHTML(opt.dataset.meta || '')}</div>`;
+        }
+      } else if (card) {
+        card.innerHTML = `<img src="/static/images/no_image.png" alt="${slot}"><div class="small fw-semibold text-capitalize">${slot}</div><div class="text-muted" style="font-size:11px;">Not selected</div>`;
+      }
+    });
+
+    if (!itemIds.length) {
+      if (scoreBadge) scoreBadge.textContent = 'Score: --/100';
+      if (explainBox) explainBox.textContent = 'Select items above to preview them together and compute a live compatibility breakdown.';
+      return;
+    }
+
+    fetch('{% url "matcher_score_api" %}', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
+      body: JSON.stringify({
+        item_ids: itemIds,
+        occasion: builderOcc ? builderOcc.value : '',
+        style: builderStyle ? builderStyle.value : ''
+      })
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.score !== undefined && scoreBadge && explainBox) {
+        scoreBadge.textContent = `Score: ${data.score}/100`;
+        explainBox.innerHTML = `<strong>Match Breakdown:</strong> Color ${data.breakdown.color}/35 • Pattern ${data.breakdown.pattern}/20 • Category ${data.breakdown.category}/20 • Occasion/Style ${data.breakdown.occasion_style}/25<br>` +
+          (data.explanations || []).map(e => `• ${escapeHTML(e)}`).join('<br>');
+      }
+    })
+    .catch(() => {});
+  }
+
+  slotSelects.forEach(sel => sel.addEventListener('change', updateBuilder));
+  if (builderOcc) builderOcc.addEventListener('change', updateBuilder);
+  if (builderStyle) builderStyle.addEventListener('change', updateBuilder);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact &amp; Feedback – OUTFIT{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width:720px;">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <a href="{% url 'landing' %}" class="text-decoration-none font-display fw-bold fs-4" style="color:var(--color-text);">👗 OUTFIT</a>
+    <div class="d-flex gap-2">
+      <a href="{% url 'about' %}" class="btn btn-secondary btn-sm">About</a>
+      <a href="{% url 'login' %}" class="btn btn-primary btn-sm">Sign In</a>
+    </div>
+  </div>
+
+  <div class="card p-4 p-md-5">
+    <div class="small text-primary fw-bold text-uppercase mb-1">Get in Touch</div>
+    <h1 class="font-display fw-bold mb-2">Contact &amp; Feedback</h1>
+    <p class="text-muted small mb-4">Have questions, feature ideas, or demonstration feedback? Send a message below.</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="{{ form.name.id_for_label }}">Your Name *</label>
+          {{ form.name }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="{{ form.email.id_for_label }}">Email Address *</label>
+          {{ form.email }}
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="{{ form.subject.id_for_label }}">Subject *</label>
+          {{ form.subject }}
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="{{ form.message.id_for_label }}">Message *</label>
+          {{ form.message }}
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary mt-4"><i class="bi bi-send-fill"></i> Submit Feedback</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Contact &amp; Feedback</h1>
+    <p class="page-subtitle">Share feedback or ideas for the Smart Wardrobe platform.</p>
+  </div>
+</div>
+<div class="card p-4" style="max-width:680px;">
+  <form method="post">
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label" for="{{ form.name.id_for_label }}">Your Name *</label>
+        {{ form.name }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label" for="{{ form.email.id_for_label }}">Email Address *</label>
+        {{ form.email }}
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="{{ form.subject.id_for_label }}">Subject *</label>
+        {{ form.subject }}
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="{{ form.message.id_for_label }}">Message *</label>
+        {{ form.message }}
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary mt-4"><i class="bi bi-send-fill"></i> Submit Feedback</button>
+  </form>
+</div>
+{% endblock %}

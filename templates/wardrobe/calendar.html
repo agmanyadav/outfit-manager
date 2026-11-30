@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block title %}Outfit Calendar &amp; Planner – OUTFIT{% endblock %}
+{% block breadcrumb_active %}Outfit Calendar{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css">
+<style>
+  .fc .fc-button-primary {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary-dark);
+  }
+  .fc .fc-button-primary:hover {
+    background-color: var(--color-primary-dark);
+  }
+  .fc .fc-daygrid-day.fc-day-today {
+    background-color: var(--color-primary-pale);
+  }
+</style>
+{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Outfit Calendar &amp; Planner</h1>
+    <p class="page-subtitle">Click any date on the calendar to schedule an outfit or manage upcoming looks.</p>
+  </div>
+  <a href="{% url 'schedule_outfit' %}" class="btn btn-primary btn-sm"><i class="bi bi-calendar-plus"></i> Schedule Outfit</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <!-- Interactive FullCalendar -->
+    <div class="card mb-4">
+      <div class="card-header">
+        <h5 class="card-title mb-0">Interactive Monthly Planner</h5>
+        <span class="small text-muted">Click a date to schedule • Click an event to edit</span>
+      </div>
+      <div class="card-body">
+        <div id="fullCalendarMount"></div>
+      </div>
+    </div>
+
+    <!-- Server-rendered Monthly Grid (Fallback / Quick Summary) -->
+    <div class="card">
+      <div class="card-header">
+        <a href="?year={{ prev_year }}&month={{ prev_month }}" class="btn btn-secondary btn-sm"><i class="bi bi-chevron-left"></i> Prev</a>
+        <h6 class="card-title mb-0">{{ month_name }} {{ year }} Quick Grid</h6>
+        <a href="?year={{ next_year }}&month={{ next_month }}" class="btn btn-secondary btn-sm">Next <i class="bi bi-chevron-right"></i></a>
+      </div>
+      <div class="card-body">
+        <div class="calendar-grid">
+          <div class="cal-day-header">Mon</div>
+          <div class="cal-day-header">Tue</div>
+          <div class="cal-day-header">Wed</div>
+          <div class="cal-day-header">Thu</div>
+          <div class="cal-day-header">Fri</div>
+          <div class="cal-day-header">Sat</div>
+          <div class="cal-day-header">Sun</div>
+
+          {% for week in calendar_weeks %}
+            {% for cell in week %}
+              {% if cell.day == 0 %}
+              <div class="cal-day empty"></div>
+              {% else %}
+              <div class="cal-day {% if cell.is_today %}today{% endif %} {% if cell.entry %}has-outfit{% endif %}">
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="cal-day-number">{{ cell.day }}</span>
+                  <a href="{% url 'schedule_outfit' %}?date={{ cell.date_str }}" class="text-muted small" title="Plan {{ cell.date_str }}"><i class="bi bi-plus"></i></a>
+                </div>
+                {% if cell.entry %}
+                <a href="{% url 'edit_calendar_entry' cell.entry.pk %}" class="text-decoration-none d-block mt-1">
+                  <div class="cal-outfit-preview">
+                    {% if cell.entry.is_worn %}✓ {% endif %}{{ cell.entry.outfit.name|default:cell.entry.occasion|default:"Planned" }}
+                  </div>
+                  {% if cell.entry.occasion %}
+                  <div class="text-muted text-truncate" style="font-size:10px;">{{ cell.entry.occasion }}</div>
+                  {% endif %}
+                </a>
+                {% endif %}
+              </div>
+              {% endif %}
+            {% endfor %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="card-title mb-0">Upcoming Planned Outfits</h5>
+      </div>
+      <div class="card-body">
+        {% if upcoming %}
+        <div class="d-flex flex-column gap-3">
+          {% for entry in upcoming %}
+          <div class="p-3 rounded" style="background:var(--color-bg); border:1px solid var(--color-border-light);">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div>
+                <div class="fw-bold">{{ entry.date|date:"D, M j, Y" }}</div>
+                <div class="small text-primary fw-semibold">{{ entry.outfit.name|default:"Custom Plan" }}</div>
+                {% if entry.occasion %}<div class="small text-muted">Occasion: {{ entry.occasion }}</div>{% endif %}
+              </div>
+              {% if entry.is_worn %}
+              <span class="badge bg-success">Worn</span>
+              {% endif %}
+            </div>
+            <div class="d-flex gap-2 mt-2 flex-wrap">
+              <a href="{% url 'edit_calendar_entry' entry.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+              <form method="post" action="{% url 'toggle_calendar_worn' entry.pk %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-primary btn-sm">{% if entry.is_worn %}Unmark{% else %}Mark Worn{% endif %}</button>
+              </form>
+              <form method="post" action="{% url 'delete_calendar_entry' entry.pk %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm" data-confirm="Remove this scheduled outfit?"><i class="bi bi-trash"></i></button>
+              </form>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-4 text-muted small">
+          No upcoming outfits scheduled yet. Click any date or "Schedule Outfit" to plan ahead.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const mount = document.getElementById('fullCalendarMount');
+  if (!mount || typeof FullCalendar === 'undefined') return;
+  const calendar = new FullCalendar.Calendar(mount, {
+    initialView: 'dayGridMonth',
+    height: 'auto',
+    events: '{% url "calendar_events_json" %}',
+    dateClick: function (info) {
+      window.location.href = '{% url "schedule_outfit" %}?date=' + encodeURIComponent(info.dateStr);
+    },
+    eventClick: function (info) {
+      if (info.event.url) {
+        info.jsEvent.preventDefault();
+        window.location.href = info.event.url;
+      }
+    }
+  });
+  calendar.render();
+});
+</script>
+{% endblock %}

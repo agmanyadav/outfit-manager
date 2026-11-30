@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Shopping Budget – OUTFIT{% endblock %}
+{% block breadcrumb_active %}Budget{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Shopping Budget</h1>
+    <p class="page-subtitle">Set monthly wardrobe spending limits and monitor utilization.</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header"><h5 class="card-title mb-0">Set Monthly Budget</h5></div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.month.id_for_label }}">Month</label>
+            {{ form.month }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.year.id_for_label }}">Year</label>
+            {{ form.year }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.budget_amount.id_for_label }}">Budget Amount ({{ user.profile.currency }})</label>
+            {{ form.budget_amount }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.notes.id_for_label }}">Notes</label>
+            {{ form.notes }}
+          </div>
+          <button type="submit" class="btn btn-primary w-100 justify-content-center">Save Budget</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    {% if current_budget %}
+    <div class="card mb-4">
+      <div class="card-header"><h5 class="card-title mb-0">Current Month Progress</h5></div>
+      <div class="card-body">
+        <div class="d-flex justify-content-between mb-2">
+          <span>Budget: <strong>{{ user.profile.currency }} {{ current_budget.budget_amount }}</strong></span>
+          <span>Spent: <strong>{{ user.profile.currency }} {{ current_budget.spent_amount }}</strong></span>
+        </div>
+        <div class="progress-outfit mb-2">
+          <div class="progress-fill" style="width:{{ current_budget.utilization_percent|floatformat:0 }}%; max-width:100%;"></div>
+        </div>
+        <div class="small text-muted">{{ current_budget.utilization_percent }}% used • Remaining: {{ user.profile.currency }} {{ current_budget.remaining|floatformat:2 }}</div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-header"><h5 class="card-title mb-0">Budget History</h5></div>
+      <div class="card-body">
+        {% if budgets %}
+        <table class="table-outfit">
+          <thead>
+            <tr><th>Period</th><th>Budget</th><th>Spent</th><th>Used</th></tr>
+          </thead>
+          <tbody>
+            {% for b in budgets %}
+            <tr>
+              <td>{{ b.month }}/{{ b.year }}</td>
+              <td>{{ user.profile.currency }} {{ b.budget_amount }}</td>
+              <td>{{ user.profile.currency }} {{ b.spent_amount }}</td>
+              <td>{{ b.utilization_percent }}%</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted small mb-0">No budgets set yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

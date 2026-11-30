@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications – OUTFIT{% endblock %}
+{% block breadcrumb_active %}Notifications{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Notifications</h1>
+    <p class="page-subtitle">Wardrobe reminders, laundry alerts, and budget updates.</p>
+  </div>
+  {% if notifications %}
+  <form method="post" action="{% url 'clear_all_notifications' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-secondary btn-sm"><i class="bi bi-trash"></i> Clear All</button>
+  </form>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-body">
+    {% if notifications %}
+    <div class="d-flex flex-column gap-3">
+      {% for notif in notifications %}
+      <div class="p-3 rounded d-flex justify-content-between align-items-start gap-3" style="background:var(--color-bg); border:1px solid var(--color-border-light);">
+        <div>
+          <div class="fw-bold">{{ notif.title }}</div>
+          <div class="text-muted small mt-1">{{ notif.message }}</div>
+          <div class="text-muted" style="font-size:11px; margin-top:4px;">{{ notif.created_at|date:"M d, Y H:i" }}</div>
+        </div>
+        {% if notif.link %}
+        <a href="{{ notif.link }}" class="btn btn-outline-primary btn-sm">Open</a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state py-4">
+      <div class="empty-state-icon">🔔</div>
+      <div class="empty-state-title">All Caught Up</div>
+      <p class="empty-state-desc">You have no notifications right now.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

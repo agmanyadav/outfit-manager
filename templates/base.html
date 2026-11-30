@@ -1,0 +1,261 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ current_theme }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="{% block meta_description %}OUTFIT – Smart Clothes Manager. Your personal digital wardrobe, outfit planner, and AI fashion assistant.{% endblock %}">
+  <title>{% block title %}OUTFIT – Smart Clothes Manager{% endblock %}</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- Bootstrap 5 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<!-- ======================================================
+     APP LAYOUT WITH SIDEBAR
+     ====================================================== -->
+<div class="app-wrapper">
+
+  <!-- Sidebar Overlay -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <!-- Brand -->
+    <div class="sidebar-brand">
+      <div class="brand-logo">👗</div>
+      <div>
+        <div class="brand-text">OUTFIT</div>
+        <div class="brand-subtitle">Smart Wardrobe</div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+      <a href="{% url 'dashboard' %}" class="nav-link" id="nav-dashboard">
+        <i class="bi bi-house-door-fill"></i> <span>Dashboard</span>
+      </a>
+
+      <div class="nav-section-title">Wardrobe</div>
+      <a href="{% url 'wardrobe' %}" class="nav-link" id="nav-wardrobe">
+        <i class="bi bi-grid-3x3-gap-fill"></i> <span>My Wardrobe</span>
+      </a>
+      <a href="{% url 'add_clothing' %}" class="nav-link" id="nav-add">
+        <i class="bi bi-plus-circle-fill"></i> <span>Add Clothes</span>
+      </a>
+      <a href="{% url 'favorites' %}" class="nav-link" id="nav-favorites">
+        <i class="bi bi-heart-fill"></i> <span>Favorites</span>
+      </a>
+      <a href="{% url 'sustainability' %}" class="nav-link" id="nav-sustainability">
+        <i class="bi bi-leaf-fill"></i> <span>Sustainability</span>
+      </a>
+
+      <div class="nav-section-title">Outfits</div>
+      <a href="{% url 'my_outfits' %}" class="nav-link" id="nav-outfits">
+        <i class="bi bi-stars"></i> <span>My Outfits</span>
+      </a>
+      <a href="{% url 'create_outfit' %}" class="nav-link" id="nav-create-outfit">
+        <i class="bi bi-magic"></i> <span>Outfit Studio</span>
+      </a>
+      <a href="{% url 'outfit_calendar' %}" class="nav-link" id="nav-calendar">
+        <i class="bi bi-calendar3"></i> <span>Outfit Calendar</span>
+      </a>
+      <a href="{% url 'capsule_wardrobe' %}" class="nav-link" id="nav-capsule">
+        <i class="bi bi-box2-fill"></i> <span>Capsule Wardrobe</span>
+      </a>
+
+      <div class="nav-section-title">AI &amp; Smart</div>
+      <a href="{% url 'ai_outfit_matcher' %}" class="nav-link" id="nav-ai-matcher">
+        <i class="bi bi-layers-half"></i> <span>AI Outfit Matcher</span>
+      </a>
+      <a href="{% url 'recommendations' %}" class="nav-link" id="nav-recommendations">
+        <i class="bi bi-lightbulb-fill"></i> <span>Smart Picks</span>
+      </a>
+      <a href="{% url 'ai_assistant' %}" class="nav-link" id="nav-ai">
+        <i class="bi bi-robot"></i> <span>AI Assistant</span>
+      </a>
+
+      <div class="nav-section-title">Planning</div>
+      <a href="{% url 'laundry_manager' %}" class="nav-link" id="nav-laundry">
+        <i class="bi bi-droplet-fill"></i> <span>Laundry</span>
+      </a>
+      <a href="{% url 'travel_planner' %}" class="nav-link" id="nav-travel">
+        <i class="bi bi-airplane-fill"></i> <span>Travel Planner</span>
+      </a>
+
+      <div class="nav-section-title">Shopping</div>
+      <a href="{% url 'wishlist' %}" class="nav-link" id="nav-wishlist">
+        <i class="bi bi-bag-heart-fill"></i> <span>Wishlist</span>
+      </a>
+      <a href="{% url 'shopping_budget' %}" class="nav-link" id="nav-budget">
+        <i class="bi bi-wallet2"></i> <span>Budget</span>
+      </a>
+
+      <div class="nav-section-title">Insights</div>
+      <a href="{% url 'analytics' %}" class="nav-link" id="nav-analytics">
+        <i class="bi bi-bar-chart-fill"></i> <span>Analytics</span>
+      </a>
+      <a href="{% url 'notifications' %}" class="nav-link" id="nav-notifications">
+        <i class="bi bi-bell-fill"></i> <span>Notifications</span>
+        {% if unread_notifications_count > 0 %}
+        <span class="nav-badge">{{ unread_notifications_count }}</span>
+        {% endif %}
+      </a>
+    </nav>
+
+    <!-- User Footer -->
+    <div class="sidebar-footer">
+      <a href="{% url 'user_profile' %}" class="sidebar-user">
+        <img src="{{ user.profile.get_profile_picture_url }}" alt="Avatar" class="sidebar-user-avatar" onerror="this.src='/static/images/default_avatar.png'">
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name">{{ user.get_full_name|default:user.username }}</div>
+          <div class="sidebar-user-email">{{ user.email }}</div>
+        </div>
+      </a>
+      <div class="sidebar-footer-actions" style="margin-top:8px; display:flex; gap:6px;">
+        <a href="{% url 'settings' %}" class="btn btn-secondary btn-sm flex-fill" style="justify-content:center; border-radius:8px; color:var(--sidebar-text); border-color:rgba(255,255,255,0.1);" title="Settings">
+          <i class="bi bi-gear-fill"></i>
+        </a>
+        <button data-theme-toggle class="btn btn-secondary btn-sm" style="border-radius:8px; color:var(--sidebar-text); border-color:rgba(255,255,255,0.1);" title="Toggle Dark Mode">
+          <i class="bi bi-moon-fill"></i>
+        </button>
+        <a href="{% url 'logout' %}" class="btn btn-secondary btn-sm flex-fill" style="justify-content:center; border-radius:8px; color:#e55555; border-color:rgba(255,255,255,0.1);" title="Logout">
+          <i class="bi bi-box-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Top Navbar -->
+    <div class="top-navbar">
+      <button class="sidebar-toggle" id="sidebarToggle" title="Menu">
+        <i class="bi bi-list"></i>
+      </button>
+      <button class="btn btn-secondary btn-sm d-none d-lg-inline-flex px-2" id="desktopSidebarCollapse" title="Collapse Sidebar">
+        <i class="bi bi-layout-sidebar-inset"></i>
+      </button>
+
+      <!-- Breadcrumb / Page Info -->
+      <div class="flex-fill">
+        {% block breadcrumb %}
+        <div class="breadcrumb mb-0">
+          <a href="{% url 'dashboard' %}">Home</a>
+          <span class="breadcrumb-sep">/</span>
+          <span>{% block breadcrumb_active %}Page{% endblock %}</span>
+        </div>
+        {% endblock %}
+      </div>
+
+      <!-- Search bar -->
+      <form action="{% url 'wardrobe' %}" method="GET" class="d-none d-md-flex" style="gap:0">
+        <div style="position:relative;">
+          <input type="text" name="q" placeholder="Search wardrobe..."
+                 class="form-control"
+                 style="border-radius:var(--radius-pill); padding-left:36px; width:220px; font-size:13px;"
+                 value="{{ request.GET.q }}">
+          <i class="bi bi-search" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--color-text-muted); font-size:13px;"></i>
+        </div>
+      </form>
+
+      <!-- Notifications -->
+      <div class="position-relative">
+        <a href="{% url 'notifications' %}" class="btn btn-secondary btn-icon" style="position:relative;">
+          <i class="bi bi-bell-fill"></i>
+          {% if unread_notifications_count > 0 %}
+          <span class="notification-dot"></span>
+          {% endif %}
+        </a>
+      </div>
+    </div>
+
+    <!-- Page Content -->
+    <div class="page-content">
+      <!-- Messages -->
+      {% if messages %}
+      <div id="toastContainer" class="toast-container">
+        {% for message in messages %}
+        <div class="toast-outfit toast-{{ message.tags|default:'info' }}">
+          <div class="toast-icon">
+            {% if message.tags == 'success' %}✅
+            {% elif message.tags == 'error' %}❌
+            {% elif message.tags == 'warning' %}⚠️
+            {% else %}ℹ️{% endif %}
+          </div>
+          <div style="flex:1; font-size:14px; color:var(--color-text);">{{ message }}</div>
+          <button onclick="this.closest('.toast-outfit').remove()" style="border:none;background:none;cursor:pointer;color:var(--color-text-muted);font-size:20px;line-height:1;">&times;</button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% block app_content %}{% endblock %}
+    </div>
+
+    <footer class="app-footer">
+      <span><strong>OUTFIT</strong> — Smart Wardrobe &amp; Outfit Management System</span>
+      <span class="d-flex gap-3">
+        <a href="{% url 'about' %}">About</a>
+        <a href="{% url 'contact' %}">Contact &amp; Feedback</a>
+      </span>
+    </footer>
+  </main>
+</div>
+
+<!-- Clothing Quick-View Modal -->
+<div class="modal fade" id="clothingQuickViewModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content" style="border-radius:var(--radius-lg); background:var(--color-surface); color:var(--color-text); border:1px solid var(--color-border-light);">
+      <div class="modal-header border-bottom-0">
+        <h5 class="modal-title font-display fw-bold">Garment Quick View</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="clothingQuickViewBody"></div>
+    </div>
+  </div>
+</div>
+
+{% else %}
+<!-- Public page layout -->
+<div id="toastContainer" class="toast-container">
+  {% for message in messages %}
+  <div class="toast-outfit toast-{{ message.tags|default:'info' }}">
+    <div class="toast-icon">
+      {% if message.tags == 'success' %}✅{% elif message.tags == 'error' %}❌{% else %}ℹ️{% endif %}
+    </div>
+    <div style="flex:1; font-size:14px;">{{ message }}</div>
+    <button onclick="this.closest('.toast-outfit').remove()" style="border:none;background:none;cursor:pointer;font-size:20px;">&times;</button>
+  </div>
+  {% endfor %}
+</div>
+{% block content %}{% endblock %}
+{% endif %}
+
+<!-- Scroll to top -->
+<button class="scroll-top" id="scrollTopBtn" title="Scroll to top">
+  <i class="bi bi-arrow-up"></i>
+</button>
+
+<!-- Bootstrap 5 -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<!-- Custom JS -->
+<script src="{% static 'js/main.js' %}"></script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Capsule Wardrobe – OUTFIT{% endblock %}
+{% block breadcrumb_active %}Create Capsule{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Create Capsule Wardrobe</h1>
+  </div>
+  <a href="{% url 'capsule_wardrobe' %}" class="btn btn-secondary btn-sm">← Back</a>
+</div>
+
+<form method="post" id="capsuleForm">
+  {% csrf_token %}
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="card">
+        <div class="card-body">
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.name.id_for_label }}">Capsule Name *</label>
+            {{ form.name }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.occasion.id_for_label }}">Occasion</label>
+            {{ form.occasion }}
+          </div>
+          <div class="mb-4">
+            <label class="form-label" for="{{ form.description.id_for_label }}">Description</label>
+            {{ form.description }}
+          </div>
+          <button type="submit" class="btn btn-primary w-100 justify-content-center">Save Capsule</button>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-header"><h5 class="card-title mb-0">Select Capsule Pieces</h5></div>
+        <div class="card-body">
+          <div class="row g-3">
+            {% for item in clothing_items %}
+            <div class="col-6 col-sm-4 col-md-3">
+              <div class="capsule-item-card border bg-surface h-100" data-item-id="{{ item.id }}">
+                <img src="{{ item.get_image_url }}" alt="{{ item.name }}" class="w-100" style="aspect-ratio:1/1; object-fit:cover;" onerror="this.src='/static/images/no_image.png'">
+                <div class="p-2">
+                  <div class="small fw-semibold text-truncate">{{ item.name }}</div>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}

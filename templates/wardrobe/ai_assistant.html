@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Style Assistant – OUTFIT{% endblock %}
+{% block breadcrumb_active %}AI Style Assistant{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">AI Style Assistant</h1>
+    <p class="page-subtitle">Generate personalized outfit ideas by occasion, season, and style—or chat with your personal stylist.</p>
+  </div>
+</div>
+
+<!-- Structured Style Suggestion Generator (works offline & with AI) -->
+<div class="card mb-4">
+  <div class="card-header">
+    <h5 class="card-title mb-0"><i class="bi bi-magic text-primary me-1"></i> Style Look Generator</h5>
+    <span class="small text-muted">{{ style_result.style_info.label }}</span>
+  </div>
+  <div class="card-body">
+    <form method="get" class="row g-3 align-items-end mb-4">
+      <div class="col-md-3">
+        <label class="form-label" for="{{ style_form.occasion.id_for_label }}">Occasion</label>
+        {{ style_form.occasion }}
+      </div>
+      <div class="col-md-3">
+        <label class="form-label" for="{{ style_form.season.id_for_label }}">Season</label>
+        {{ style_form.season }}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="{{ style_form.style.id_for_label }}">Preferred Style</label>
+        {{ style_form.style }}
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100 justify-content-center"><i class="bi bi-stars"></i> Generate</button>
+      </div>
+    </form>
+
+    <div class="p-3 rounded mb-3" style="background:var(--color-primary-pale); font-size:14px;">
+      <strong>{{ style_result.note }}</strong> — {{ style_result.style_info.tip }}
+    </div>
+
+    {% if style_result.suggestions %}
+    <div class="row g-3">
+      {% for rec in style_result.suggestions %}
+      <div class="col-md-6">
+        <div class="card h-100">
+          <div class="card-header">
+            <span class="fw-bold">Style Suggestion #{{ forloop.counter }}</span>
+            <span class="badge rounded-pill" style="background:var(--color-primary-pale); color:var(--color-primary-dark);">{{ rec.score }}% Match</span>
+          </div>
+          <div class="card-body d-flex flex-column">
+            <p class="small text-muted mb-3">{{ rec.description }}</p>
+            <div class="row g-2 mb-3">
+              {% for item in rec.items %}
+              <div class="col-3">
+                <a href="{% url 'clothing_detail' item.pk %}" class="text-decoration-none">
+                  <img src="{{ item.get_image_url }}" alt="{{ item.name }}" class="w-100 rounded" style="aspect-ratio:1/1; object-fit:cover;" onerror="this.src='/static/images/no_image.png'">
+                  <div class="small text-truncate mt-1" style="color:var(--color-text);">{{ item.name }}</div>
+                </a>
+              </div>
+              {% endfor %}
+            </div>
+            <form method="post" action="{% url 'save_recommended_outfit' %}" class="mt-auto">
+              {% csrf_token %}
+              <input type="hidden" name="name" value="{{ selected_style|title }} {{ selected_occasion|title }} Look">
+              <input type="hidden" name="occasion" value="{{ selected_occasion }}">
+              <input type="hidden" name="season" value="{{ selected_season }}">
+              <input type="hidden" name="description" value="{{ rec.description }}">
+              {% for item in rec.items %}
+              <input type="hidden" name="item_ids" value="{{ item.pk }}">
+              {% endfor %}
+              <button type="submit" class="btn btn-outline-primary btn-sm"><i class="bi bi-bookmark-plus"></i> Save Look</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-muted small mb-0">Add tops, bottoms, dresses, or shoes to your wardrobe to generate tailored style looks.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Interactive Style Chat -->
+<div class="chat-container">
+  <div class="card-header">
+    <h5 class="card-title mb-0"><i class="bi bi-robot text-primary me-1"></i> Fashion Chat</h5>
+    <span class="small text-muted">Always ready (AI + Rule-Based Engine)</span>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="chat-message">
+      <div class="chat-avatar ai">👗</div>
+      <div class="chat-bubble ai">
+        Hello! I'm your OUTFIT Style Assistant. Ask me what to wear today, how to style a piece in your closet, or what to pack for a trip!
+      </div>
+    </div>
+  </div>
+  <div class="quick-replies">
+    <button type="button" class="quick-reply-btn" onclick="sendQuickReply('What should I wear for a college presentation?')">College presentation</button>
+    <button type="button" class="quick-reply-btn" onclick="sendQuickReply('Suggest a casual weekend outfit.')">Casual weekend</button>
+    <button type="button" class="quick-reply-btn" onclick="sendQuickReply('Which colors match my black trousers?')">Colors for black trousers</button>
+    <button type="button" class="quick-reply-btn" onclick="sendQuickReply('Suggest a formal outfit from my wardrobe.')">Formal outfit</button>
+    <button type="button" class="quick-reply-btn" onclick="sendQuickReply('What clothes should I pack for winter?')">Winter packing</button>
+  </div>
+  <div class="chat-input-area">
+    {{ form.message }}
+    <button type="button" class="btn btn-primary" id="chatSendBtn"><i class="bi bi-send-fill"></i> Send</button>
+  </div>
+</div>
+{% endblock %}

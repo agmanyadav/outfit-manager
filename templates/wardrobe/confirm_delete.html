@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirm Delete – OUTFIT{% endblock %}
+{% block breadcrumb_active %}Confirm Delete{% endblock %}
+
+{% block app_content %}
+<div class="card mx-auto mt-4" style="max-width:520px;">
+  <div class="card-body text-center p-4 p-md-5">
+    <div style="font-size:44px;" class="mb-2">🗑️</div>
+    <h3 class="font-display fw-bold">Delete {{ type|title }}?</h3>
+    <p class="text-muted">Are you sure you want to permanently delete <strong>"{{ item.name }}"</strong>? This action cannot be undone.</p>
+    <form method="post" class="d-flex justify-content-center gap-2 mt-4">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Yes, Delete</button>
+      <a href="{% if type == 'outfit' %}{% url 'outfit_detail' item.pk %}{% else %}{% url 'clothing_detail' item.pk %}{% endif %}" class="btn btn-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

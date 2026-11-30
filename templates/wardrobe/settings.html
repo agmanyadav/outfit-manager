@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Settings – OUTFIT{% endblock %}
+{% block breadcrumb_active %}Settings{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Settings</h1>
+    <p class="page-subtitle">Customize your appearance, currency, and monthly wardrobe budget.</p>
+  </div>
+</div>
+
+<div class="card" style="max-width:640px;">
+  <div class="card-header">
+    <h5 class="card-title mb-0">Application Preferences</h5>
+  </div>
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label" for="{{ form.theme.id_for_label }}">Theme</label>
+        {{ form.theme }}
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="{{ form.monthly_budget.id_for_label }}">Default Monthly Budget</label>
+        {{ form.monthly_budget }}
+      </div>
+      <div class="mb-4">
+        <label class="form-label" for="{{ form.currency.id_for_label }}">Currency Code</label>
+        {{ form.currency }}
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Save Settings</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

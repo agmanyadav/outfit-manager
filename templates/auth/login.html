@@ -1,0 +1,517 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Login – OUTFIT{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── Auth Split Screen ── */
+  .auth-screen {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+  }
+
+  /* LEFT BRAND PANEL */
+  .auth-brand-panel {
+    position: relative;
+    flex: 0 0 50%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 60px 56px;
+    background: #0d0a06;
+    overflow: hidden;
+  }
+
+  /* animated gradient orbs */
+  .auth-brand-panel::before {
+    content: '';
+    position: absolute;
+    top: -120px;
+    right: -120px;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(193,127,74,0.22) 0%, transparent 70%);
+    animation: orbFloat 8s ease-in-out infinite alternate;
+  }
+  .auth-brand-panel::after {
+    content: '';
+    position: absolute;
+    bottom: -80px;
+    left: -80px;
+    width: 400px;
+    height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124,92,191,0.18) 0%, transparent 70%);
+    animation: orbFloat 10s ease-in-out infinite alternate-reverse;
+  }
+
+  @keyframes orbFloat {
+    0%   { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(30px, -30px) scale(1.08); }
+  }
+
+  .auth-brand-content { position: relative; z-index: 2; }
+
+  .auth-brand-logo {
+    width: 72px;
+    height: 72px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    margin-bottom: 28px;
+    box-shadow: 0 8px 30px rgba(193,127,74,0.4);
+  }
+
+  .auth-brand-name {
+    font-family: var(--font-display);
+    font-size: 48px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 3px;
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+
+  .auth-brand-tagline {
+    font-size: 15px;
+    color: rgba(255,255,255,0.55);
+    font-weight: 300;
+    letter-spacing: 0.5px;
+    margin-bottom: 48px;
+    max-width: 300px;
+    line-height: 1.6;
+  }
+
+  .auth-feature-list { list-style: none; padding: 0; margin: 0; }
+  .auth-feature-list li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+    color: rgba(255,255,255,0.75);
+    font-size: 14px;
+    font-weight: 400;
+  }
+  .auth-feature-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(193,127,74,0.18);
+    border: 1px solid rgba(193,127,74,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+    color: var(--color-primary-light);
+  }
+
+  .auth-brand-divider {
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--color-primary), transparent);
+    margin: 40px 0 24px;
+    border-radius: 2px;
+  }
+
+  .auth-brand-quote {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 15px;
+    color: rgba(255,255,255,0.35);
+    max-width: 300px;
+    line-height: 1.6;
+  }
+
+  /* Gold grid pattern overlay */
+  .auth-brand-grid {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background-image:
+      linear-gradient(rgba(193,127,74,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(193,127,74,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  /* RIGHT FORM PANEL */
+  .auth-form-panel {
+    flex: 0 0 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-bg);
+    padding: 48px 32px;
+    position: relative;
+  }
+
+  .auth-form-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--color-surface);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-xl);
+    padding: 44px 40px;
+    border: 1px solid var(--color-border-light);
+  }
+
+  .auth-form-heading {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: 6px;
+  }
+
+  .auth-form-subheading {
+    font-size: 14px;
+    color: var(--color-text-muted);
+    margin-bottom: 32px;
+  }
+
+  .auth-input-group {
+    position: relative;
+    margin-bottom: 20px;
+  }
+  .auth-input-group .input-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-muted);
+    font-size: 15px;
+    pointer-events: none;
+  }
+  .auth-input-group .form-control {
+    padding-left: 42px;
+  }
+  .auth-input-group .btn-eye {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    padding: 2px;
+    font-size: 15px;
+    line-height: 1;
+  }
+  .auth-input-group .btn-eye:hover { color: var(--color-primary); }
+
+  .auth-remember-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    font-size: 13px;
+  }
+  .auth-remember-row .form-check-label { color: var(--color-text-secondary); }
+  .auth-remember-row .form-check-input:checked {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+
+  .btn-auth {
+    width: 100%;
+    padding: 13px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .btn-auth:hover {
+    background: linear-gradient(135deg, var(--color-primary-dark), #8a5428);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(193,127,74,0.4);
+    color: #fff;
+  }
+  .btn-auth:active { transform: translateY(0); }
+
+  .auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 24px 0;
+    color: var(--color-text-muted);
+    font-size: 12px;
+    letter-spacing: 0.5px;
+  }
+  .auth-divider::before,
+  .auth-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--color-border);
+  }
+
+  .auth-link-row {
+    text-align: center;
+    font-size: 14px;
+    color: var(--color-text-muted);
+    margin-top: 4px;
+  }
+  .auth-link-row a {
+    color: var(--color-primary);
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+  .auth-link-row a:hover { color: var(--color-primary-dark); }
+
+  .auth-back-link {
+    position: absolute;
+    top: 24px;
+    left: 24px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    transition: all 0.2s ease;
+  }
+  .auth-back-link:hover {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+    background: var(--color-primary-pale);
+  }
+
+  /* Alert styling */
+  .auth-alert {
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-size: 13px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .auth-alert-error {
+    background: var(--color-danger-pale);
+    border: 1px solid rgba(229,85,85,0.25);
+    color: var(--color-danger);
+  }
+  .auth-alert-success {
+    background: var(--color-success-pale);
+    border: 1px solid rgba(76,175,120,0.25);
+    color: var(--color-success);
+  }
+  .auth-alert-info {
+    background: var(--color-info-pale);
+    border: 1px solid rgba(75,169,212,0.25);
+    color: var(--color-info);
+  }
+  .auth-alert-warning {
+    background: var(--color-warning-pale);
+    border: 1px solid rgba(240,160,64,0.25);
+    color: var(--color-warning);
+  }
+
+  /* Field error */
+  .field-error {
+    font-size: 12px;
+    color: var(--color-danger);
+    margin-top: 5px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  @media (max-width: 767.98px) {
+    .auth-brand-panel { display: none; }
+    .auth-form-panel { flex: 0 0 100%; padding: 32px 20px; }
+    .auth-form-card { padding: 32px 24px; }
+    .auth-back-link { top: 16px; left: 16px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-screen">
+
+  <!-- ══════════════════════════════════════════
+       LEFT: BRAND PANEL
+       ══════════════════════════════════════════ -->
+  <div class="auth-brand-panel">
+    <div class="auth-brand-grid"></div>
+    <div class="auth-brand-content">
+
+      <!-- Logo -->
+      <div class="auth-brand-logo">👗</div>
+
+      <!-- Name + tagline -->
+      <div class="auth-brand-name">OUTFIT</div>
+      <p class="auth-brand-tagline">Your intelligent wardrobe companion. Dress smarter, every single day.</p>
+
+      <!-- Features -->
+      <ul class="auth-feature-list">
+        <li>
+          <div class="auth-feature-icon"><i class="bi bi-grid-3x3-gap-fill"></i></div>
+          <span>Digitise & organise your entire wardrobe</span>
+        </li>
+        <li>
+          <div class="auth-feature-icon"><i class="bi bi-stars"></i></div>
+          <span>AI-powered outfit recommendations</span>
+        </li>
+        <li>
+          <div class="auth-feature-icon"><i class="bi bi-calendar3"></i></div>
+          <span>Plan outfits with a visual calendar</span>
+        </li>
+        <li>
+          <div class="auth-feature-icon"><i class="bi bi-leaf-fill"></i></div>
+          <span>Track sustainability & cost-per-wear</span>
+        </li>
+        <li>
+          <div class="auth-feature-icon"><i class="bi bi-robot"></i></div>
+          <span>Personal AI fashion assistant, 24/7</span>
+        </li>
+      </ul>
+
+      <div class="auth-brand-divider"></div>
+      <p class="auth-brand-quote">"Style is a way to say who you are without having to speak."<br><span style="font-size:12px; letter-spacing:1px; text-transform:uppercase; font-style:normal; opacity:0.5;">— Rachel Zoe</span></p>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       RIGHT: FORM PANEL
+       ══════════════════════════════════════════ -->
+  <div class="auth-form-panel">
+    <a href="/" class="auth-back-link">
+      <i class="bi bi-arrow-left"></i> Back to Home
+    </a>
+
+    <div class="auth-form-card">
+
+      <!-- Heading -->
+      <div class="auth-form-heading">Welcome back 👋</div>
+      <div class="auth-form-subheading">Sign in to your OUTFIT account to continue.</div>
+
+      <!-- Django Messages -->
+      {% for message in messages %}
+      <div class="auth-alert auth-alert-{{ message.tags|default:'info' }}">
+        {% if message.tags == 'success' %}<i class="bi bi-check-circle-fill"></i>
+        {% elif message.tags == 'error' %}<i class="bi bi-exclamation-circle-fill"></i>
+        {% elif message.tags == 'warning' %}<i class="bi bi-exclamation-triangle-fill"></i>
+        {% else %}<i class="bi bi-info-circle-fill"></i>{% endif %}
+        <span>{{ message }}</span>
+      </div>
+      {% endfor %}
+
+      <!-- Non-field errors -->
+      {% if form.non_field_errors %}
+      <div class="auth-alert auth-alert-error">
+        <i class="bi bi-exclamation-circle-fill"></i>
+        <span>{{ form.non_field_errors|join:" " }}</span>
+      </div>
+      {% endif %}
+
+      <!-- LOGIN FORM -->
+      <form method="post" action="{% url 'login' %}" novalidate>
+        {% csrf_token %}
+
+        <!-- Username -->
+        <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
+        <div class="auth-input-group">
+          <i class="bi bi-person-fill input-icon"></i>
+          <input
+            type="text"
+            id="{{ form.username.id_for_label }}"
+            name="{{ form.username.html_name }}"
+            class="form-control{% if form.username.errors %} is-invalid{% endif %}"
+            placeholder="Enter your username"
+            value="{{ form.username.value|default_if_none:'' }}"
+            autocomplete="username"
+            autofocus
+          >
+        </div>
+        {% for error in form.username.errors %}
+        <div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ error }}</div>
+        {% endfor %}
+
+        <!-- Password -->
+        <label class="form-label mt-2" for="{{ form.password.id_for_label }}">Password</label>
+        <div class="auth-input-group">
+          <i class="bi bi-lock-fill input-icon"></i>
+          <input
+            type="password"
+            id="{{ form.password.id_for_label }}"
+            name="{{ form.password.html_name }}"
+            class="form-control{% if form.password.errors %} is-invalid{% endif %}"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+          >
+          <button type="button" class="btn-eye" onclick="togglePassword()" id="eyeBtn" title="Toggle visibility">
+            <i class="bi bi-eye-slash" id="eyeIcon"></i>
+          </button>
+        </div>
+        {% for error in form.password.errors %}
+        <div class="field-error"><i class="bi bi-exclamation-circle"></i>{{ error }}</div>
+        {% endfor %}
+
+        <!-- Remember me + Forgot -->
+        <div class="auth-remember-row">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="remember_me" id="rememberMe" value="1">
+            <label class="form-check-label" for="rememberMe">Remember me</label>
+          </div>
+          <a href="{% url 'password_reset' %}" style="color:var(--color-primary); font-size:13px; font-weight:600; text-decoration:none;">Forgot password?</a>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-auth">
+          <i class="bi bi-box-arrow-in-right"></i> Sign In
+        </button>
+
+      </form>
+
+      <div class="auth-divider">OR</div>
+
+      <!-- Register link -->
+      <div class="auth-link-row">
+        Don't have an account? <a href="{% url 'register' %}">Create one for free</a>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function togglePassword() {
+    const inp = document.getElementById('id_login_password');
+    const icon = document.getElementById('eyeIcon');
+    if (inp.type === 'password') {
+      inp.type = 'text';
+      icon.className = 'bi bi-eye';
+    } else {
+      inp.type = 'password';
+      icon.className = 'bi bi-eye-slash';
+    }
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Account – OUTFIT{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth-screen { display: flex; min-height: 100vh; width: 100%; }
+  .auth-brand-panel {
+    position: relative; flex: 0 0 46%; display: flex; flex-direction: column;
+    justify-content: center; padding: 56px 48px; background: #1a1208; overflow: hidden;
+  }
+  .auth-brand-panel::before {
+    content: ''; position: absolute; top: -100px; right: -100px; width: 420px; height: 420px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(193,127,74,0.22) 0%, transparent 70%);
+  }
+  .auth-brand-content { position: relative; z-index: 2; }
+  .auth-brand-logo {
+    width: 68px; height: 68px; border-radius: 18px;
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+    display: flex; align-items: center; justify-content: center; font-size: 32px; margin-bottom: 24px;
+    box-shadow: 0 8px 28px rgba(193,127,74,0.35);
+  }
+  .auth-form-panel {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    background: var(--color-bg); padding: 48px 24px; position: relative;
+  }
+  .auth-form-card {
+    width: 100%; max-width: 480px; background: var(--color-surface);
+    border-radius: var(--radius-xl); box-shadow: var(--shadow-xl);
+    padding: 40px 36px; border: 1px solid var(--color-border-light);
+  }
+  .auth-back-link {
+    position: absolute; top: 20px; left: 20px; display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; color: var(--color-text-muted); padding: 6px 12px;
+    border-radius: var(--radius-pill); border: 1px solid var(--color-border); background: var(--color-surface);
+  }
+  .field-error { font-size: 12px; color: var(--color-danger); margin-top: 4px; }
+  @media (max-width: 991.98px) {
+    .auth-brand-panel { display: none; }
+    .auth-form-panel { padding: 64px 16px 32px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-screen">
+  <div class="auth-brand-panel">
+    <div class="auth-brand-content">
+      <div class="auth-brand-logo">👗</div>
+      <div style="font-family:var(--font-display); font-size:42px; font-weight:700; color:#fff; letter-spacing:2px; margin-bottom:10px;">OUTFIT</div>
+      <p style="font-size:15px; color:rgba(255,255,255,0.65); max-width:340px; line-height:1.7; margin-bottom:32px;">
+        Build your personal digital wardrobe, create cohesive outfits, and plan every occasion effortlessly.
+      </p>
+      <ul class="list-unstyled" style="color:rgba(255,255,255,0.8); font-size:14px;">
+        <li class="mb-3"><i class="bi bi-check-circle-fill text-primary me-2"></i>Private closet for your clothes &amp; outfits</li>
+        <li class="mb-3"><i class="bi bi-check-circle-fill text-primary me-2"></i>Smart seasonal &amp; color recommendations</li>
+        <li class="mb-3"><i class="bi bi-check-circle-fill text-primary me-2"></i>Outfit calendar, laundry &amp; travel packing</li>
+        <li><i class="bi bi-check-circle-fill text-primary me-2"></i>Cost-per-wear and sustainability insights</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="auth-form-panel">
+    <a href="{% url 'landing' %}" class="auth-back-link"><i class="bi bi-arrow-left"></i> Back to Home</a>
+
+    <div class="auth-form-card">
+      <h2 class="font-display fw-bold mb-1" style="font-size:26px;">Create Your Account</h2>
+      <p class="text-muted mb-4" style="font-size:14px;">Start organizing your smart wardrobe in minutes.</p>
+
+      {% if form.non_field_errors %}
+      <div class="alert alert-danger py-2" style="font-size:13px;">{{ form.non_field_errors|join:" " }}</div>
+      {% endif %}
+
+      <form method="post" action="{% url 'register' %}" novalidate>
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label" for="{{ form.first_name.id_for_label }}">First Name *</label>
+            {{ form.first_name }}
+            {% for error in form.first_name.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="{{ form.last_name.id_for_label }}">Last Name</label>
+            {{ form.last_name }}
+            {% for error in form.last_name.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="{{ form.username.id_for_label }}">Username *</label>
+            {{ form.username }}
+            {% for error in form.username.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="{{ form.email.id_for_label }}">Email Address *</label>
+            {{ form.email }}
+            {% for error in form.email.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="{{ form.password1.id_for_label }}">Password *</label>
+            {{ form.password1 }}
+            {% for error in form.password1.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="{{ form.password2.id_for_label }}">Confirm Password *</label>
+            {{ form.password2 }}
+            {% for error in form.password2.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 mt-4 py-2" style="justify-content:center; font-size:15px;">
+          <i class="bi bi-person-plus-fill"></i> Create Free Account
+        </button>
+      </form>
+
+      <div class="text-center mt-4" style="font-size:14px; color:var(--color-text-muted);">
+        Already have an account? <a href="{% url 'login' %}" class="fw-semibold">Sign in</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

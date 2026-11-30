@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Wishlist – OUTFIT{% endblock %}
+{% block breadcrumb_active %}Wishlist{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Shopping Wishlist</h1>
+    <p class="page-subtitle">Pending estimated total: {{ user.profile.currency }} {{ total_pending_value|floatformat:2 }}</p>
+  </div>
+  <a href="{% url 'add_wishlist' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Add Wishlist Item</a>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header"><h5 class="card-title mb-0">Wanted Pieces ({{ pending.count }})</h5></div>
+  <div class="card-body">
+    {% if pending %}
+    <div class="row g-3">
+      {% for w in pending %}
+      <div class="col-md-6 col-lg-4">
+        <div class="p-3 rounded h-100 d-flex flex-column" style="background:var(--color-bg); border:1px solid var(--color-border-light);">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+              <div class="fw-bold">{{ w.name }}</div>
+              <div class="small text-muted">{{ w.brand|default:"Any Brand" }}{% if w.category %} • {{ w.category.name }}{% endif %}</div>
+            </div>
+            <span class="badge bg-secondary text-uppercase">{{ w.priority }}</span>
+          </div>
+          {% if w.estimated_price %}<div class="small fw-semibold mb-2">Est. {{ user.profile.currency }} {{ w.estimated_price }}</div>{% endif %}
+          {% if w.notes %}<p class="small text-muted mb-3">{{ w.notes }}</p>{% endif %}
+          <div class="mt-auto d-flex gap-2 flex-wrap">
+            <a href="{% url 'toggle_purchased' w.pk %}" class="btn btn-primary btn-sm">Mark Purchased</a>
+            <a href="{% url 'edit_wishlist' w.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+            <form method="post" action="{% url 'delete_wishlist' w.pk %}" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-muted small mb-0">Your wishlist is empty. Add items you plan to buy next.</p>
+    {% endif %}
+  </div>
+</div>
+
+{% if purchased %}
+<div class="card">
+  <div class="card-header"><h5 class="card-title mb-0">Recently Purchased ({{ purchased.count }})</h5></div>
+  <div class="card-body">
+    <div class="list-group list-group-flush">
+      {% for w in purchased %}
+      <div class="list-group-item d-flex justify-content-between align-items-center bg-transparent px-0">
+        <div>
+          <span class="fw-semibold">{{ w.name }}</span>
+          <span class="small text-muted ms-2">{{ w.purchased_date|date:"M d, Y" }}</span>
+        </div>
+        <a href="{% url 'toggle_purchased' w.pk %}" class="btn btn-secondary btn-sm">Move Back</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

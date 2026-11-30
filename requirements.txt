@@ -1,0 +1,6 @@
+Django
+django-widget-tweaks
+openai
+Pillow
+python-decouple
+requests
